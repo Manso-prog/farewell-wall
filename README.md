@@ -8,7 +8,7 @@ everything from a password-protected admin area.
 **Mini Project 1 · QR Code Student Sign-Out & Farewell Messages**
 Built by **Manso Brima Marah** (GitHub: [Manso-prog](https://github.com/Manso-prog)).
 
-- **Live site:** _add the Vercel link after deploying_
+- **Live site:** https://farewell-wall-lovat.vercel.app
 - **Repository:** https://github.com/Manso-prog/farewell-wall
 
 ---

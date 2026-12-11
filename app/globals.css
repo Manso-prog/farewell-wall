@@ -887,3 +887,9 @@ kbd { font: 500 12px var(--font-sans), sans-serif; padding: 1px 6px; border-radi
 .reg-name { font-weight: 600; }
 .reg-meta { font-size: 13px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .save-in { animation: none; } }
+
+/* Laptop sidebar: the real QR code */
+.qr-side { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px; }
+.qr-code-side { max-width: 170px; }
+.qr-side-title { font-size: 15px; font-weight: 600; }
+.qr-side-url { font-size: 12.5px; font-weight: 500; color: var(--accent); text-align: center; overflow-wrap: anywhere; }

@@ -1,16 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Icon from "./Icon";
 import CountUp from "./CountUp";
 import { EVENT, formatDate } from "@/lib/sample-data";
 import { useSettings } from "@/lib/use-settings";
+import QrCode from "./admin/QrCode";
 
 // The card at the top (phone) or on the left (laptop), like the profile card in a portfolio.
 export default function EventCard() {
   const [open, setOpen] = useState(false); // details are folded on phones
   // Date, open/closed and live counts come from the database (set by the admin)
   const { settings } = useSettings();
+
+  // The QR points to wherever the site is running (the Vercel link when live)
+  const [site, setSite] = useState({ url: "", host: "" });
+  useEffect(() => { setSite({ url: window.location.origin, host: window.location.host }); }, []);
   const isOpen = settings ? settings.isOpen : true;
   const loading = "…";
 
@@ -64,11 +69,12 @@ export default function EventCard() {
           ))}
         </ul>
 
-        {/* The real QR code is generated after we deploy (it needs the live link) */}
+        {/* Laptops only: a QR code to this site, so others can scan it from the screen */}
         <div className="qr-slot gb">
-          <div className="qr-placeholder">
-            <Icon name="QrCode" weight="duotone" size={44} />
-            <p>QR code appears here after deploy</p>
+          <div className="qr-side">
+            <QrCode value={site.url} className="qr-code-side" />
+            <p className="qr-side-title">Scan to sign out</p>
+            <p className="qr-side-url">{site.host}</p>
           </div>
         </div>
       </div>
