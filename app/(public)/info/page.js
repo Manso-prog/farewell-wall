@@ -29,19 +29,21 @@ export default function InfoPage() {
 
       <section className="section">
         <h3 className="section-title">What we <span className="accent">record.</span></h3>
-        <ul className="steps-grid">
+        {/* One compact card with a row per item (fits in half a phone screen) */}
+        <ul className="info-group">
           {RECORDED.map((r) => (
-            <li key={r.title} className="step-card">
-              <span className="icon-circle"><Icon name={r.icon} size={20} /></span>
-              <p className="step-title">{r.title}</p>
-              <p className="step-text">{r.text}</p>
+            <li key={r.title} className="info-row">
+              <span className="icon-circle"><Icon name={r.icon} size={18} /></span>
+              <div>
+                <p className="info-title">{r.title}</p>
+                <p className="info-text">{r.text}</p>
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="section">
-        <p className="kicker">FAQ</p>
         <h3 className="section-title">Questions, <span className="accent">answered.</span></h3>
         <FaqTabs items={FAQ} />
       </section>

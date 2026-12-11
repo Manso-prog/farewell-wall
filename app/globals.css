@@ -213,34 +213,15 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .step-text { font-size: 14px; color: var(--muted); }
 @media (hover: hover) { .step-card:hover { border-color: var(--accent-line); } }
 
-/* Latest messages (row that slides on its own) */
-.marquee {
-  overflow-x: auto; scrollbar-width: none;
-  padding: 8px 0 12px; margin: 0 -4px;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-          mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  outline-offset: 4px; touch-action: pan-x pan-y;
-}
-.marquee::-webkit-scrollbar { display: none; }
-.marquee-track { display: flex; gap: 14px; width: max-content; padding: 8px 4px; }
-.msg-card {
-  position: relative; flex: 0 0 280px;
-  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px;
-  transition: transform .5s var(--ease), border-color .3s, box-shadow .5s var(--ease);
-}
+/* Message avatar + quote mark (used on the wall and the message page) */
 .msg-avatar {
   width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600;
   border: none;
 }
-.msg-card .msg-avatar { position: absolute; left: 18px; bottom: 16px; }
 .msg-quote { color: var(--accent-line); }
-.msg-text { font-size: 17px; font-weight: 500; line-height: 1.4; }
-.msg-meta { font-size: 13px; color: var(--faint); padding-left: 46px; min-height: 36px; display: flex; align-items: center; flex-wrap: wrap; }
-.msg-meta .rose { color: var(--text); font-weight: 600; margin-right: 4px; }
-@media (hover: hover) { .msg-card:hover, .wall-note:hover { transform: translateY(-6px); border-color: var(--accent-line); box-shadow: var(--shadow-lift); } }
+@media (hover: hover) { .wall-note:hover { transform: translateY(-6px); border-color: var(--accent-line); box-shadow: var(--shadow-lift); } }
 
 /* ----- 7. Forms ----- */
 .progress { display: flex; gap: 6px; }
@@ -745,3 +726,164 @@ kbd { font: 500 12px var(--font-sans), sans-serif; padding: 1px 6px; border-radi
 .msg-btn { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .note-quota { font-size: 13px; color: var(--muted); }
 .form-actions:has(.msg-btn) { align-items: flex-start; }
+
+/* =========================================================
+   21. Touches from the hotel PMS style
+   ========================================================= */
+/* Light titles with one bold accent */
+.page-title { font-weight: 300; letter-spacing: -.035em; }
+.page-title .accent, .page-title .text-gradient { font-weight: 600; }
+.section-title { font-weight: 500; }
+.section-title .accent { font-weight: 600; }
+
+/* Home: live greeting + live line */
+.greeting { font-size: 15px; color: var(--muted); }
+.live-line { font-size: 15px; color: var(--text); }
+
+/* Home: two stat cards (one blue highlight) */
+.stat-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 480px; }
+.stat-card { border-radius: 18px; padding: 14px 16px; background: var(--card-2); border: 1px solid var(--line); }
+.stat-card.is-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.stat-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.stat-card.is-accent .stat-label { color: #bfdbfe; }
+.stat-value { font-size: 30px; font-weight: 300; letter-spacing: -.02em; line-height: 1.2; margin-top: 2px; }
+.stat-value small { font-size: 13px; font-weight: 400; margin-left: 6px; color: var(--muted); letter-spacing: 0; }
+.stat-card.is-accent .stat-value small { color: #bfdbfe; }
+
+/* Wall filters: grey track + white chip, like the tab bar */
+.seg {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 420px;
+  padding: 4px; border-radius: 14px; background: var(--track); border: 1.5px solid var(--track-line);
+}
+.seg-btn {
+  padding: 10px 0; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--tab-text);
+  transition: background .3s var(--ease), box-shadow .3s var(--ease), color .3s var(--ease);
+}
+.seg-btn.on { background: var(--card); font-weight: 500; color: var(--tab-active); box-shadow: 0 2px 6px rgba(0, 0, 0, .09); }
+.stat-value .count { font-variant-numeric: normal; } /* Outfit's fixed-width "1" has feet; the normal one looks cleaner here */
+
+/* =========================================================
+   22. Sign out + Info touches
+   ========================================================= */
+/* Info: "What we record" as one grouped card */
+.info-group { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--card); }
+.info-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
+.info-row + .info-row { border-top: 1px solid var(--line); }
+.info-row .icon-circle { flex: none; width: 38px; height: 38px; }
+.info-title { font-size: 15px; font-weight: 600; }
+.info-text { font-size: 14px; color: var(--muted); line-height: 1.45; }
+@media (min-width: 640px) {
+  .info-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .info-row + .info-row { border-top: none; }
+  .info-row:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .info-row:nth-child(even) { border-left: 1px solid var(--line); }
+}
+
+/* Phones: fill the gap above the floating header so scrolled text doesn't peek through */
+@media (max-width: 1023px) {
+  .app::before {
+    content: ""; position: fixed; left: 0; right: 0; top: 0; height: 12px; z-index: 17;
+    background: var(--bg);
+  }
+}
+/* The floating header is solid on phones: see-through let scrolled titles show behind it */
+@media (max-width: 1023px) {
+  .event-card { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* =========================================================
+   23. Admin: remove a sign-out (button + confirmation dialog)
+   ========================================================= */
+.btn-remove {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid #fecaca; color: var(--error);
+  font-size: 13px; font-weight: 500; transition: background .2s;
+}
+@media (hover: hover) { .btn-remove:hover { background: #fef2f2; } }
+.t-actions { text-align: right; }
+.btn-danger { background: var(--error); color: #fff; }
+@media (hover: hover) { .btn-danger:hover { background: #b91c1c; } }
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 200; padding: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 23, 42, .45); animation: qr-in .25s var(--ease-out);
+}
+.modal {
+  width: 100%; max-width: 420px; padding: 24px; border-radius: 22px; background: var(--card);
+  box-shadow: var(--shadow-lift);
+}
+.modal-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.modal-text { color: var(--muted); }
+.modal-text strong { color: var(--text); }
+.modal-check { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 14px; }
+.modal-check input { margin-top: 4px; accent-color: var(--accent); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+/* =========================================================
+   24. Audit fixes
+   ========================================================= */
+/* Long words and pasted links wrap instead of spilling out of the card */
+.wall-text, .msg-row-text, .note-textarea, .info-text, .step-text, .lede { overflow-wrap: anywhere; }
+
+/* Softer labels: sentence case instead of spaced-out capitals */
+.kicker { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.admin-top .kicker { font-size: 13px; letter-spacing: 0; }
+.label, .fact-label { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.to-tag { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.table td::before { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+@media (min-width: 640px) { .table th { font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--muted); } }
+
+/* Home: numbered steps in one card */
+.step-list { border: 1px solid var(--line); border-radius: 20px; padding: 6px 0; background: var(--card); }
+.step-row { position: relative; display: flex; gap: 14px; padding: 12px 16px; }
+.step-row:not(:last-child)::before {
+  content: ""; position: absolute; left: 31px; top: 46px; bottom: -10px; width: 2px; background: var(--accent-ring);
+}
+.step-dot {
+  position: relative; z-index: 1; flex: none; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 600;
+}
+.step-row .step-title { padding-top: 4px; }
+.step-list > li { animation: rise .5s var(--ease-out) both; }
+.step-list > li:nth-child(2) { animation-delay: 60ms; }
+.step-list > li:nth-child(3) { animation-delay: 120ms; }
+.step-list > li:nth-child(4) { animation-delay: 180ms; }
+
+/* Sign out: register closed */
+.closed-icon {
+  width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  background: var(--card-3); color: var(--muted);
+}
+
+/* =========================================================
+   25. Admin overview update
+   ========================================================= */
+.admin-title { font-weight: 300; letter-spacing: -.03em; }
+.admin-title .accent { font-weight: 600; }
+
+/* KPI cards: label on top, light number, optional sub line; one blue highlight */
+.kpi { flex-direction: column; align-items: flex-start; gap: 2px; }
+.kpi-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.kpi-value { font-size: 30px; font-weight: 300; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: normal; }
+.kpi-value.is-text { font-size: 24px; margin-top: 4px; }
+.kpi-value small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+.kpi-value .count { font-variant-numeric: normal; }
+.kpi-sub { font-size: 12.5px; color: var(--muted); }
+.kpi.is-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kpi.is-accent .kpi-label, .kpi.is-accent .kpi-value small { color: #bfdbfe; }
+
+/* Event date: countdown label + Save that slides in */
+.countdown { font-size: 13px; border-radius: 999px; padding: 4px 11px; }
+.countdown.is-soon { background: var(--accent-soft); color: var(--accent); }
+.countdown.is-past { background: #fef3c7; color: #92400e; }
+.save-in { animation: save-in .3s var(--ease-out); }
+@keyframes save-in { from { opacity: 0; transform: translateX(-6px); } }
+
+/* Overview: latest sign-outs as compact rows */
+.reg-list { display: flex; flex-direction: column; }
+.reg-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.reg-no { font-size: 13px; color: var(--muted); }
+.reg-name { font-weight: 600; }
+.reg-meta { font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .save-in { animation: none; } }

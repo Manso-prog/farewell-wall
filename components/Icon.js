@@ -7,7 +7,7 @@ import {
   Calendar, BadgeCheck, Users, MessagesSquare, Check, Lock, CircleAlert, Send,
   Quote, ShieldCheck, Clock, CircleHelp, Sparkles, LayoutDashboard, ListChecks,
   ExternalLink, LogOut, KeyRound, Eye, EyeOff, Search, Download, ArrowLeft,
-  Printer, User, IdCard, MessageCircleHeart, X, Plus, Minus, Ticket, Maximize,
+  Printer, User, IdCard, MessageCircleHeart, X, Plus, Minus, Ticket, Maximize, Trash2,
 } from "lucide-react";
 
 // Old names (left) still work, so no page has to change
@@ -19,7 +19,7 @@ const ICONS = {
   Question: CircleHelp, Sparkle: Sparkles, SquaresFour: LayoutDashboard, ListChecks,
   ArrowSquareOut: ExternalLink, SignOut: LogOut, LockKey: KeyRound, Eye, EyeSlash: EyeOff,
   MagnifyingGlass: Search, DownloadSimple: Download, ArrowLeft, Printer,
-  User, IdCard, MessageHeart: MessageCircleHeart, X, Plus, Minus, Ticket, Maximize,
+  User, IdCard, MessageHeart: MessageCircleHeart, X, Plus, Minus, Ticket, Maximize, Trash: Trash2,
 };
 
 // weight: "regular" | "bold" | "duotone" (slightly thicker) | "fill" (solid)

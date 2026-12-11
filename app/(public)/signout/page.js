@@ -8,7 +8,7 @@ import MessageButton from "@/components/MessageButton";
 import { getMySignout, setMySignout, clearMySignout } from "@/lib/local-store";
 import { checkSignout, tidyName, formatIdDigits } from "@/lib/validate";
 import { api } from "@/lib/api";
-import { notifyChange } from "@/lib/use-settings";
+import { notifyChange, useSettings } from "@/lib/use-settings";
 
 // Registration ID looks like F-22-53416. The "F-" is shown for the student;
 // they type only the numbers and the dash after the year is added (formatIdDigits).
@@ -19,6 +19,7 @@ export default function SignOutPage() {
   const [formError, setFormError] = useState(""); // problems not tied to one box
   const [busy, setBusy] = useState(false);
   const [mine, setMine] = useState(undefined); // this device's sign-out (undefined = still checking)
+  const { settings } = useSettings(); // is the register open?
 
   // Already signed out on this device?
   useEffect(() => {
@@ -69,6 +70,23 @@ export default function SignOutPage() {
 
   if (mine === undefined) return <article className="page" />;
 
+  // ---------- Register closed by the admin (and this phone hasn't signed out) ----------
+  if (!mine && settings && !settings.isOpen) {
+    return (
+      <article className="page">
+        <span className="closed-icon" aria-hidden="true"><Icon name="Lock" size={24} /></span>
+        <header className="page-head">
+          <h2 className="page-title">The register is <span className="accent">closed.</span></h2>
+        </header>
+        <p className="lede">Sign-outs aren&apos;t being taken right now. If you still need to sign out, speak to the organiser.</p>
+        <div className="hero-actions">
+          <Link href="/wall" className="btn btn-primary"><Icon name="Cards" size={18} /> Read the wall</Link>
+          <Link href="/pass" className="btn btn-ghost"><Icon name="Ticket" size={18} /> Find my pass</Link>
+        </div>
+      </article>
+    );
+  }
+
   // ---------- Success: shown right after signing out, and whenever they come back ----------
   if (mine) {
     return (
@@ -95,7 +113,7 @@ export default function SignOutPage() {
   return (
     <article className="page">
       <header className="page-head">
-        <p className="kicker">Step 1 of 2</p>
+        <p className="greeting">Step 1 of 2</p>
         <div className="progress" aria-hidden="true"><span className="on" /><span /></div>
         <h2 className="page-title">Sign <span className="accent">out.</span></h2>
       </header>

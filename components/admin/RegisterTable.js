@@ -1,15 +1,17 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { formatTime } from "@/lib/sample-data";
 
 // The register table, used on Overview and on the Register page.
 // On phones each row turns into a card (see .table in globals.css).
-export default function RegisterTable({ rows, messageFor }) {
+// onRemove (optional): shows a Remove button on each row (Register page only)
+export default function RegisterTable({ rows, messageFor, onRemove }) {
   if (rows.length === 0) return <p className="lede">No sign-outs match.</p>;
   return (
     <table className="table">
       <thead>
-        <tr><th>No.</th><th>Name</th><th>Registration ID</th><th>Date &amp; time</th><th>Message</th></tr>
+        <tr><th>No.</th><th>Name</th><th>Registration ID</th><th>Date &amp; time</th><th>Message</th>{onRemove && <th><span className="sr-only">Actions</span></th>}</tr>
       </thead>
       <tbody>
         {rows.map((r) => {
@@ -21,6 +23,13 @@ export default function RegisterTable({ rows, messageFor }) {
               <td data-label="Registration ID" className="t-id">{r.regId}</td>
               <td data-label="Date & time">{formatTime(r.time)}</td>
               <td data-label="Message">{msg ? <span className="pill">{msg}</span> : <span className="muted-small">None yet</span>}</td>
+              {onRemove && (
+                <td className="t-actions">
+                  <button type="button" className="btn-remove" onClick={() => onRemove(r)} aria-label={`Remove ${r.name}`}>
+                    <Icon name="Trash" size={15} /> Remove
+                  </button>
+                </td>
+              )}
             </tr>
           );
         })}

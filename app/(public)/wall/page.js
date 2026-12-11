@@ -64,9 +64,10 @@ export default function WallPage() {
         </p>
       )}
 
-      <div className="chips chips-row" role="group" aria-label="Filter messages">
+      {/* Same look as the tab bar: grey track, white chip on the chosen filter */}
+      <div className="seg" role="group" aria-label="Filter messages">
         {FILTERS.map((f) => (
-          <button key={f.id} type="button" className={`chip ${filter === f.id ? "active" : ""}`} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}>
+          <button key={f.id} type="button" className={`seg-btn ${filter === f.id ? "on" : ""}`} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}>
             {f.label}
           </button>
         ))}

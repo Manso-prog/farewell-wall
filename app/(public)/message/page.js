@@ -82,7 +82,7 @@ export default function MessagePage() {
   return (
     <article className="page">
       <header className="page-head">
-        <p className="kicker">Step II of II</p>
+        <p className="greeting">Step 2 of 2</p>
         <h2 className="page-title">Leave a message<span className="text-gradient">.</span></h2>
         <div className="progress" aria-hidden="true"><span className="on" /><span className="on" /></div>
       </header>

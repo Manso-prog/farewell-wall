@@ -4,11 +4,19 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import AdminTop from "@/components/admin/AdminTop";
-import RegisterTable from "@/components/admin/RegisterTable";
 import CountUp from "@/components/CountUp";
 import { downloadCsv } from "@/lib/export-csv";
 import { useAdminData } from "@/lib/use-admin-data";
-import { formatTime, shortName, formatDate } from "@/lib/sample-data";
+import { formatTime, shortName, formatDate, daysFromToday, daysAgo } from "@/lib/sample-data";
+
+// "In 3 days", "Tomorrow", "Today", "Passed 6 days ago"
+function countdown(ymd) {
+  const d = daysFromToday(ymd);
+  if (d === 0) return { text: "Today", soon: true };
+  if (d === 1) return { text: "Tomorrow", soon: true };
+  if (d > 1) return { text: `In ${d} days`, soon: true };
+  return { text: `Passed ${-d} ${d === -1 ? "day" : "days"} ago`, soon: false };
+}
 
 // Event date: the organiser picks it here; students see it in the sidebar
 function EventDatePanel({ eventDate, onSave }) {
@@ -26,6 +34,7 @@ function EventDatePanel({ eventDate, onSave }) {
     <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">Event date</h2>
+        {value && (() => { const c = countdown(value); return <span className={`countdown ${c.soon ? "is-soon" : "is-past"}`}>{c.text}</span>; })()}
       </div>
       <div className="date-row">
         <label htmlFor="event-date" className="sr-only">Event date</label>
@@ -36,9 +45,12 @@ function EventDatePanel({ eventDate, onSave }) {
           value={value}
           onChange={(e) => { setValue(e.target.value); setState("idle"); }}
         />
-        <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={state === "saving" || value === (eventDate || "")}>
-          <Icon name="Check" size={16} /> {state === "saving" ? "Saving…" : "Save"}
-        </button>
+        {/* Save only appears when there is something to save */}
+        {value !== (eventDate || "") && (
+          <button type="button" className="btn btn-primary btn-sm save-in" onClick={save} disabled={state === "saving"}>
+            <Icon name="Check" size={16} /> {state === "saving" ? "Saving…" : "Save"}
+          </button>
+        )}
         {state === "saved" && <span className="saved-note" role="status"><Icon name="SealCheck" size={15} /> Saved</span>}
       </div>
       <p className="muted-small">Students see: {formatDate(eventDate)}</p>
@@ -53,16 +65,17 @@ export default function AdminOverview() {
   const withoutMessage = signouts.filter((s) => !messageFor(s.name)).length;
   const last = signouts[0];
 
+  const visible = notes.length - hidden.length;
   const kpis = [
-    { label: "Signed out", value: signouts.length, icon: "UsersThree" },
-    { label: "Messages", value: notes.length - hidden.length, icon: "ChatsCircle" },
-    { label: "Last sign-out", value: last ? formatTime(last.time).split(", ")[1] : "—", icon: "Clock" },
-    { label: "No message", value: withoutMessage, icon: "EnvelopeSimpleOpen" },
+    { label: "Signed out", value: signouts.length, unit: signouts.length === 1 ? "student" : "students", icon: "UsersThree", accent: true },
+    { label: "Messages", value: visible, unit: "on the wall", icon: "ChatsCircle" },
+    { label: "Last sign-out", value: last ? formatTime(last.time).split(", ")[1] : "—", sub: last ? `${formatTime(last.time).split(", ")[0]} · ${daysAgo(last.time)}` : "Nobody yet", icon: "Clock" },
+    { label: "Without a message", value: withoutMessage, unit: withoutMessage === 1 ? "student" : "students", icon: "EnvelopeSimpleOpen" },
   ];
 
   return (
     <>
-      <AdminTop title="Overview" isOpen={isOpen} onToggle={toggleOpen} />
+      <AdminTop title="The" accent="overview." isOpen={isOpen} onToggle={toggleOpen} />
 
       {error && (
         <p className="load-error" role="alert"><Icon name="WarningCircle" size={16} /> {error}
@@ -71,12 +84,13 @@ export default function AdminOverview() {
 
       <ul className="kpis">
         {kpis.map((k) => (
-          <li key={k.label} className="kpi">
-            <span className="icon-box"><Icon name={k.icon} weight="duotone" size={20} /></span>
-            <div>
-              <p className="label">{k.label}</p>
-              <p className="kpi-value">{typeof k.value === "number" ? <CountUp to={k.value} /> : k.value}</p>
-            </div>
+          <li key={k.label} className={`kpi ${k.accent ? "is-accent" : ""}`}>
+            <p className="kpi-label"><Icon name={k.icon} size={14} /> {k.label}</p>
+            <p className={`kpi-value ${typeof k.value === "number" ? "" : "is-text"}`}>
+              {typeof k.value === "number" ? <CountUp to={k.value} /> : k.value}
+              {k.unit && <small>{k.unit}</small>}
+            </p>
+            {k.sub && <p className="kpi-sub">{k.sub}</p>}
           </li>
         ))}
       </ul>
@@ -90,7 +104,24 @@ export default function AdminOverview() {
             <Icon name="DownloadSimple" size={16} /> Export CSV
           </button>
         </div>
-        <RegisterTable rows={signouts.slice(0, 5)} messageFor={messageFor} />
+        {/* Latest 5 as compact rows; the full table (with Remove) is on the Register page */}
+        <ul className="reg-list">
+          {signouts.slice(0, 5).map((r) => {
+            const msg = messageFor(r.name);
+            return (
+              <li key={r.id} className="reg-row">
+                <span className="reg-no">{r.no}</span>
+                <div className="reg-who">
+                  <p className="reg-name">{r.name}</p>
+                  <p className="reg-meta">{r.regId} · {formatTime(r.time)}</p>
+                </div>
+                {msg ? <span className="pill">{msg}</span> : <span className="muted-small">No message</span>}
+              </li>
+            );
+          })}
+          {signouts.length === 0 && <li className="lede">Nobody has signed out yet.</li>}
+        </ul>
+        {signouts.length > 5 && <Link href="/admin/register" className="link">See all {signouts.length} <Icon name="ArrowRight" size={14} /></Link>}
       </section>
 
       <section className="panel">

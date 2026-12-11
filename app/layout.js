@@ -4,7 +4,7 @@ import "./globals.css";
 // One bold, geometric font for everything (similar to BringAm's)
 const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"], // 300 = the light titles
   variable: "--font-sans",
 });
 
