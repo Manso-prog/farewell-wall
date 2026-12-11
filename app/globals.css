@@ -893,3 +893,21 @@ kbd { font: 500 12px var(--font-sans), sans-serif; padding: 1px 6px; border-radi
 .qr-code-side { max-width: 170px; }
 .qr-side-title { font-size: 15px; font-weight: 600; }
 .qr-side-url { font-size: 12.5px; font-weight: 500; color: var(--accent); text-align: center; overflow-wrap: anywhere; }
+
+/* =========================================================
+   26. Phone event drop-down: summary line, slim list, Passed tag
+   ========================================================= */
+.passed-tag { margin-left: 8px; font-size: 11.5px; font-weight: 500; border-radius: 999px; padding: 2px 8px; background: #fef3c7; color: #92400e; vertical-align: middle; }
+.event-sum { font-size: 12.5px; color: var(--muted); }
+@media (max-width: 1023px) {
+  .event-head { cursor: pointer; }
+  .event-tags { gap: 6px; }
+  .event-facts { grid-template-columns: 1fr; gap: 0; padding: 4px 0 2px; }
+  .event-facts li { gap: 10px; padding: 7px 0; }
+  .event-facts .icon-box { width: auto; height: auto; background: none; border-radius: 0; color: var(--accent); }
+  .event-facts .icon-box.ok { color: var(--ok); }
+  .event-facts li > div { display: flex; align-items: center; gap: 10px; }
+  .event-facts .fact-label { width: 82px; font-size: 14px; }
+  .event-facts .fact-value { font-size: 14px; }
+}
+@media (min-width: 1024px) { .event-sum { display: none; } }
