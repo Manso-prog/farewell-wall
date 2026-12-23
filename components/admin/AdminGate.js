@@ -28,7 +28,10 @@ export default function AdminGate({ children }) {
 
   // Ask the server: is this browser already logged in? (signed cookie, 8 hours)
   useEffect(() => {
-    api.session().then((s) => setUnlocked(s.admin)).catch(() => setUnlocked(false));
+    api
+      .session()
+      .then((s) => setUnlocked(s.admin))
+      .catch(() => setUnlocked(false));
   }, []);
 
   async function handleUnlock(event) {
@@ -63,33 +66,59 @@ export default function AdminGate({ children }) {
           <section className="duo-left">
             <div className="stack">
               <h1 className="title">Open the register.</h1>
-              <p className="lead">Enter the admin password to see the full sign-out records.</p>
+              <p className="lead">
+                Enter the admin password to see the full sign-out records.
+              </p>
 
               <form onSubmit={handleUnlock} className="form" noValidate>
                 <div className="field">
-                  <label htmlFor="pw" className="field-label">Password</label>
+                  <label htmlFor="pw" className="field-label">
+                    Password
+                  </label>
                   <div className={`box ${error ? "bad" : ""}`}>
                     <input
                       id="pw"
                       type={show ? "text" : "password"}
                       autoComplete="current-password"
                       value={password}
-                      onChange={(e) => { setPassword(e.target.value); setError(""); }}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        setError("");
+                      }}
                       aria-invalid={Boolean(error)}
                       aria-describedby={error ? "pw-msg" : undefined}
                     />
-                    <button type="button" className="eye" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
+                    <button
+                      type="button"
+                      className="eye"
+                      onClick={() => setShow(!show)}
+                      aria-label={show ? "Hide password" : "Show password"}
+                    >
                       <Icon name={show ? "EyeSlash" : "Eye"} size={20} />
                     </button>
                   </div>
-                  {error && <p id="pw-msg" className="field-error" role="alert"><Icon name="WarningCircle" size={14} /> {error}</p>}
+                  {error && (
+                    <p id="pw-msg" className="field-error" role="alert">
+                      <Icon name="WarningCircle" size={14} /> {error}
+                    </p>
+                  )}
                 </div>
-                <button type="submit" className="btn btn-primary btn-wide" disabled={busy}>{busy ? "Checking…" : "Unlock"}</button>
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-wide"
+                  disabled={busy}
+                >
+                  {busy ? "Checking…" : "Unlock"}
+                </button>
               </form>
-              <Link href="/" className="quiet-link">Back to the Farewell Wall</Link>
+              <Link href="/" className="quiet-link">
+                Back to the Farewell Wall
+              </Link>
             </div>
           </section>
-          <section className="duo-right duo-art duo-shirt"><Shirt /></section>
+          <section className="duo-right duo-art duo-shirt">
+            <Shirt />
+          </section>
         </div>
       </div>
     );
@@ -106,9 +135,16 @@ export default function AdminGate({ children }) {
 
         <nav className="admin-nav" aria-label="Admin">
           {LINKS.map((l) => {
-            const active = l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href);
+            const active =
+              l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href);
             return (
-              <Link key={l.href} href={l.href} className={`admin-link ${active ? "active" : ""}`} aria-current={active ? "page" : undefined} aria-label={l.label}>
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`admin-link ${active ? "active" : ""}`}
+                aria-current={active ? "page" : undefined}
+                aria-label={l.label}
+              >
                 <Icon name={l.icon} weight={active ? "duotone" : "regular"} size={19} />
                 <span>{l.label}</span>
               </Link>
@@ -117,8 +153,14 @@ export default function AdminGate({ children }) {
         </nav>
 
         <div className="admin-side-foot">
-          <Link href="/" className="admin-link" aria-label="View the site"><Icon name="ArrowSquareOut" size={19} /><span>View the site</span></Link>
-          <button type="button" className="admin-link" onClick={lock} aria-label="Lock"><Icon name="SignOut" size={19} /><span>Lock</span></button>
+          <Link href="/" className="admin-link" aria-label="View the site">
+            <Icon name="ArrowSquareOut" size={19} />
+            <span>View the site</span>
+          </Link>
+          <button type="button" className="admin-link" onClick={lock} aria-label="Lock">
+            <Icon name="SignOut" size={19} />
+            <span>Lock</span>
+          </button>
         </div>
       </aside>
 

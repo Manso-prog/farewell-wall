@@ -7,7 +7,9 @@ import QrCode from "./admin/QrCode";
 export default function ScanToSign() {
   // Points to wherever the site is running (the Vercel link when live)
   const [site, setSite] = useState({ url: "", host: "" });
-  useEffect(() => { setSite({ url: window.location.origin, host: window.location.host }); }, []);
+  useEffect(() => {
+    setSite({ url: window.location.origin, host: window.location.host });
+  }, []);
 
   return (
     <div className="scan">

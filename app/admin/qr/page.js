@@ -57,25 +57,43 @@ export default function QrPage() {
         <div className="qr-steps">
           <h2 className="panel-title">How to use it</h2>
           <ol className="numbered">
-            <li><strong>Show it full screen</strong> on the laptop at the sign-out station.</li>
-            <li><strong>Print it</strong> for the door or the desk.</li>
-            <li>Students scan it with their <strong>phone camera</strong>. No app needed.</li>
+            <li>
+              <strong>Show it full screen</strong> on the laptop at the sign-out station.
+            </li>
+            <li>
+              <strong>Print it</strong> for the door or the desk.
+            </li>
+            <li>
+              Students scan it with their <strong>phone camera</strong>. No app needed.
+            </li>
           </ol>
           <div className="qr-actions">
             <button type="button" className="btn btn-primary btn-sm" onClick={openFull}>
               <Icon name="Maximize" size={16} /> Show full screen
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.print()}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => window.print()}
+            >
               <Icon name="Printer" size={16} /> Print
             </button>
           </div>
-          <p className="qr-note">The code always points to the address this site is running on.</p>
+          <p className="qr-note">
+            The code always points to the address this site is running on.
+          </p>
         </div>
       </section>
 
       {/* Full-screen view for the sign-out station */}
       {fullOpen && (
-        <div className="qr-full" ref={fullRef} role="dialog" aria-modal="true" aria-label="QR code, full screen">
+        <div
+          className="qr-full"
+          ref={fullRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="QR code, full screen"
+        >
           <button type="button" className="qr-full-close" onClick={closeFull}>
             <Icon name="X" size={16} /> Close <kbd>Esc</kbd>
           </button>
@@ -87,15 +105,16 @@ export default function QrPage() {
 
       {/* Only visible when printing: a clean page with the code.
           Placed straight inside <body> so no layout or animation can hide it. */}
-      {url && createPortal(
-        <div className="qr-print" aria-hidden="true">
-          <p className="qr-print-title">Scan to sign out</p>
-          <QrCode value={url} />
-          <p className="qr-print-sub">{EVENT.title}</p>
-          <p className="qr-print-sub">{host}</p>
-        </div>,
-        document.body
-      )}
+      {url &&
+        createPortal(
+          <div className="qr-print" aria-hidden="true">
+            <p className="qr-print-title">Scan to sign out</p>
+            <QrCode value={url} />
+            <p className="qr-print-sub">{EVENT.title}</p>
+            <p className="qr-print-sub">{host}</p>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

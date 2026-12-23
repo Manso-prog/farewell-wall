@@ -5,11 +5,13 @@ import { checkSignout, cleanHand, sameName } from "@/lib/validate";
 import { ok, fail, route, body } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
-const NOT_FOUND = "We couldn't find a sign-out with that name and ID. Check both and try again.";
+const NOT_FOUND =
+  "We couldn't find a sign-out with that name and ID. Check both and try again.";
 
 export const POST = route(async (req) => {
   const { value, errors } = checkSignout(await body(req));
-  if (Object.keys(errors).length) return fail("Check the highlighted fields.", 400, errors);
+  if (Object.keys(errors).length)
+    return fail("Check the highlighted fields.", 400, errors);
 
   const db = await getDb();
   const found = await db.collection("signouts").findOne({ regId: value.regId });
@@ -23,6 +25,15 @@ export const POST = route(async (req) => {
   }
 
   // Entry number = how many people signed out up to and including this one
-  const no = await db.collection("signouts").countDocuments({ time: { $lte: found.time } });
-  return ok({ id: found._id.toString(), name: found.name, regId: found.regId, hand: cleanHand(found.hand), time: found.time, no });
+  const no = await db
+    .collection("signouts")
+    .countDocuments({ time: { $lte: found.time } });
+  return ok({
+    id: found._id.toString(),
+    name: found.name,
+    regId: found.regId,
+    hand: cleanHand(found.hand),
+    time: found.time,
+    no,
+  });
 });

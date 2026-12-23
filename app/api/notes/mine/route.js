@@ -10,6 +10,8 @@ export const GET = route(async (req) => {
   const id = new URL(req.url).searchParams.get("signoutId");
   if (!ObjectId.isValid(id)) return fail("Sign-out not found.", 404);
   const db = await getDb();
-  const count = await db.collection("notes").countDocuments({ signoutId: new ObjectId(id) });
+  const count = await db
+    .collection("notes")
+    .countDocuments({ signoutId: new ObjectId(id) });
   return ok({ count, max: NOTES_PER_PERSON });
 });

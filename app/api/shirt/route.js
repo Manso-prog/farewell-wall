@@ -12,11 +12,18 @@ export const dynamic = "force-dynamic";
 export const GET = route(async (req) => {
   const all = new URL(req.url).searchParams.get("all") === "1";
   const db = await getDb();
-  const rows = await db.collection("signouts")
+  const rows = await db
+    .collection("signouts")
     .find({}, { projection: { name: 1, hand: 1 } })
     .sort({ time: -1 })
     .limit(all ? 1000 : SHIRT_SPACES)
     .toArray();
   // Oldest first, so a new name lands in the next free space on the shirt
-  return ok(rows.reverse().map((r) => ({ id: r._id.toString(), name: shortName(r.name), hand: cleanHand(r.hand) })));
+  return ok(
+    rows.reverse().map((r) => ({
+      id: r._id.toString(),
+      name: shortName(r.name),
+      hand: cleanHand(r.hand),
+    })),
+  );
 });

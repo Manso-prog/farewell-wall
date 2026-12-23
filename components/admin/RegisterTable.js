@@ -12,22 +12,53 @@ export default function RegisterTable({ rows, messageFor, onRemove }) {
   return (
     <table className="table">
       <thead>
-        <tr><th>No.</th><th>Name</th><th>On the shirt</th><th>Registration ID</th><th>Date &amp; time</th><th>Message</th>{onRemove && <th><span className="sr-only">Actions</span></th>}</tr>
+        <tr>
+          <th>No.</th>
+          <th>Name</th>
+          <th>On the shirt</th>
+          <th>Registration ID</th>
+          <th>Date &amp; time</th>
+          <th>Message</th>
+          {onRemove && (
+            <th>
+              <span className="sr-only">Actions</span>
+            </th>
+          )}
+        </tr>
       </thead>
       <tbody>
         {rows.map((r) => {
           const msg = messageFor(r.name);
           return (
             <tr key={r.id}>
-              <td data-label="No." className="t-no">{r.no}</td>
-              <td data-label="Name" className="t-name">{r.name}</td>
-              <td data-label="On the shirt" className="t-sign"><Signature name={shortName(r.name)} hand={r.hand} /></td>
-              <td data-label="Registration ID" className="t-id">{r.regId}</td>
+              <td data-label="No." className="t-no">
+                {r.no}
+              </td>
+              <td data-label="Name" className="t-name">
+                {r.name}
+              </td>
+              <td data-label="On the shirt" className="t-sign">
+                <Signature name={shortName(r.name)} hand={r.hand} />
+              </td>
+              <td data-label="Registration ID" className="t-id">
+                {r.regId}
+              </td>
               <td data-label="Date & time">{formatTime(r.time)}</td>
-              <td data-label="Message">{msg ? <span className="pill">{msg}</span> : <span className="muted-small">None yet</span>}</td>
+              <td data-label="Message">
+                {msg ? (
+                  <span className="pill">{msg}</span>
+                ) : (
+                  <span className="muted-small">None yet</span>
+                )}
+              </td>
               {onRemove && (
                 <td className="t-actions">
-                  <button type="button" className="btn-remove" onClick={() => onRemove(r)} aria-label={`Remove ${r.name}`}>
+                  <button
+                    type="button"
+                    className="btn-remove"
+                    onClick={() => onRemove(r)}
+                    aria-label={`Remove ${r.name}`}
+                  >
                     <Icon name="Trash" size={15} /> Remove
                   </button>
                 </td>

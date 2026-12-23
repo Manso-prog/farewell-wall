@@ -4,8 +4,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  checkSignout, checkNote, tidyName, cleanRegId, formatIdDigits,
-  REG_ID_PATTERN, NOTE_MAX, cleanHand, sameName,
+  checkSignout,
+  checkNote,
+  tidyName,
+  cleanRegId,
+  formatIdDigits,
+  REG_ID_PATTERN,
+  NOTE_MAX,
+  cleanHand,
+  sameName,
 } from "../lib/validate.js";
 import { formatDate, formatTime, initials, shortName } from "../lib/sample-data.js";
 
@@ -26,14 +33,25 @@ test("formatIdDigits: numbers only, dash added after the year", () => {
 });
 
 test("Registration ID format F-22-53416", () => {
-  for (const ok of ["F-22-53416", "F-19-1234", "F-24-123456"]) assert.ok(REG_ID_PATTERN.test(ok), ok);
-  for (const bad of ["2253416", "F2253416", "F-2-53416", "G-22-53416", "F-22-123", "F-22-1234567"]) {
+  for (const ok of ["F-22-53416", "F-19-1234", "F-24-123456"])
+    assert.ok(REG_ID_PATTERN.test(ok), ok);
+  for (const bad of [
+    "2253416",
+    "F2253416",
+    "F-2-53416",
+    "G-22-53416",
+    "F-22-123",
+    "F-22-1234567",
+  ]) {
     assert.ok(!REG_ID_PATTERN.test(bad), bad);
   }
 });
 
 test("checkSignout accepts a valid entry and tidies it", () => {
-  const { value, errors } = checkSignout({ name: " manso  brima marah", regId: "f-22-53416" });
+  const { value, errors } = checkSignout({
+    name: " manso  brima marah",
+    regId: "f-22-53416",
+  });
   assert.deepEqual(errors, {});
   assert.deepEqual(value, { name: "Manso Brima Marah", regId: "F-22-53416" });
 });
@@ -42,7 +60,10 @@ test("checkSignout rejects missing, single and non-letter names", () => {
   assert.ok(checkSignout({ name: "", regId: "F-22-53416" }).errors.name);
   assert.ok(checkSignout({ name: "Manso", regId: "F-22-53416" }).errors.name);
   assert.ok(checkSignout({ name: "Manso <script>", regId: "F-22-53416" }).errors.name);
-  assert.ok(checkSignout({ name: "a".repeat(40) + " " + "b".repeat(30), regId: "F-22-53416" }).errors.name);
+  assert.ok(
+    checkSignout({ name: "a".repeat(40) + " " + "b".repeat(30), regId: "F-22-53416" })
+      .errors.name,
+  );
 });
 
 test("checkSignout rejects a wrong or missing Registration ID", () => {
@@ -74,7 +95,8 @@ test("formatTime: always Freetown time, whatever the computer's clock", () => {
 
 test("cleanHand: only styles 0, 1 and 2 are allowed", () => {
   assert.equal(cleanHand(2), 2);
-  for (const bad of [undefined, null, 3, -1, "1", { $gt: 0 }]) assert.equal(cleanHand(bad), 0);
+  for (const bad of [undefined, null, 3, -1, "1", { $gt: 0 }])
+    assert.equal(cleanHand(bad), 0);
 });
 
 test("shortName keeps short names as they are", () => {

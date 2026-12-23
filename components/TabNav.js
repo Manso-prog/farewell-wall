@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 // One soft grey bar with five text tabs. The active tab sits on a
 // raised white chip that slides across the bar.
-// Phones: fixed to the bottom. Laptops: top-right of the main card.
+// Phones: fixed to the bottom. Laptops: top left of the white half.
 const TABS = [
   { href: "/", label: "Home" },
   { href: "/wall", label: "Wall" },
@@ -20,7 +20,8 @@ export default function TabNav() {
   const isActive = (href) => {
     if (href === "/") return pathname === "/" || pathname === "/names"; // "All names" opens from Home
     // Leaving a message is part of the Sign out flow
-    if (href === "/signout") return pathname.startsWith("/signout") || pathname.startsWith("/message");
+    if (href === "/signout")
+      return pathname.startsWith("/signout") || pathname.startsWith("/message");
     return pathname.startsWith(href);
   };
 

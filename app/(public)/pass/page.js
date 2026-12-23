@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Icon from "@/components/Icon";
+import ErrorText from "@/components/ErrorText";
+import Field from "@/components/Field";
 import PassScreen from "@/components/PassScreen";
 import GhostPass from "@/components/GhostPass";
 import TopBar from "@/components/TopBar";
@@ -17,6 +18,19 @@ function FindPass({ onFound }) {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // While typing: remove the old errors
+  function typeName(text) {
+    setName(text);
+    setErrors((old) => ({ ...old, name: undefined }));
+    setFormError("");
+  }
+
+  function typeId(text) {
+    setIdDigits(formatIdDigits(text));
+    setErrors((old) => ({ ...old, regId: undefined }));
+    setFormError("");
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -43,43 +57,37 @@ function FindPass({ onFound }) {
     <form onSubmit={handleSubmit} noValidate className="form find-pass">
       <div>
         <h2 className="subtitle">Find my pass</h2>
-        <p className="lead">Already signed out on another phone, or lost your pass? Enter the same name and Registration ID you signed out with.</p>
+        <p className="lead">
+          Already signed out on another phone, or lost your pass? Enter the same name and
+          Registration ID you signed out with.
+        </p>
       </div>
 
-      <div className="field">
-        <label htmlFor="find-name" className="field-label">Full name</label>
-        <div className={`box ${errors.name || formError ? "bad" : ""}`}>
-          <input
-            id="find-name"
-            placeholder="Aminata Kamara"
-            autoComplete="name"
-            autoCapitalize="words"
-            value={name}
-            onChange={(e) => { setName(e.target.value); setErrors((er) => ({ ...er, name: undefined })); setFormError(""); }}
-            aria-invalid={Boolean(errors.name)}
-          />
-        </div>
-        {errors.name && <p className="field-error"><Icon name="WarningCircle" size={14} /> {errors.name}</p>}
-      </div>
+      <Field
+        id="find-name"
+        label="Full name"
+        placeholder="Aminata Kamara"
+        autoComplete="name"
+        autoCapitalize="words"
+        value={name}
+        onChange={typeName}
+        isWrong={formError}
+        error={errors.name}
+      />
+      <Field
+        id="find-id"
+        label="Registration ID"
+        prefix="F-"
+        placeholder="22-53416"
+        inputMode="numeric"
+        autoComplete="off"
+        value={idDigits}
+        onChange={typeId}
+        isWrong={formError}
+        error={errors.regId}
+      />
 
-      <div className="field">
-        <label htmlFor="find-id" className="field-label">Registration ID</label>
-        <div className={`box ${errors.regId || formError ? "bad" : ""}`}>
-          <span className="box-prefix" aria-hidden="true">F-</span>
-          <input
-            id="find-id"
-            placeholder="22-53416"
-            inputMode="numeric"
-            autoComplete="off"
-            value={idDigits}
-            onChange={(e) => { setIdDigits(formatIdDigits(e.target.value)); setErrors((er) => ({ ...er, regId: undefined })); setFormError(""); }}
-            aria-invalid={Boolean(errors.regId)}
-          />
-        </div>
-        {errors.regId && <p className="field-error"><Icon name="WarningCircle" size={14} /> {errors.regId}</p>}
-      </div>
-
-      {formError && <p className="field-error" role="alert"><Icon name="WarningCircle" size={14} /> {formError}</p>}
+      <ErrorText role="alert">{formError}</ErrorText>
 
       <button type="submit" className="btn btn-ghost btn-wide" disabled={busy}>
         {busy ? "Searching…" : "Find my pass"}
@@ -106,12 +114,25 @@ export default function PassPage() {
         <section className="duo-left">
           <div className="stack">
             <h1 className="title">No pass yet.</h1>
-            <p className="lead">Your farewell pass appears here after you sign out. It takes under a minute.</p>
-            <div className="actions"><Link href="/signout" className="btn btn-primary">Sign out</Link></div>
+            <p className="lead">
+              Your farewell pass appears here after you sign out. It takes under a minute.
+            </p>
+            <div className="actions">
+              <Link href="/signout" className="btn btn-primary">
+                Sign out
+              </Link>
+            </div>
           </div>
-          <FindPass onFound={(entry) => { setMine(entry); setJustFound(true); }} />
+          <FindPass
+            onFound={(entry) => {
+              setMine(entry);
+              setJustFound(true);
+            }}
+          />
         </section>
-        <section className="duo-right duo-art"><GhostPass /></section>
+        <section className="duo-right duo-art">
+          <GhostPass />
+        </section>
       </div>
     );
   }
@@ -120,7 +141,11 @@ export default function PassPage() {
     <PassScreen
       entry={mine}
       title="Your farewell pass."
-      text={justFound ? "Found, and saved on this phone." : "Show this to the organiser if they ask whether you signed out."}
+      text={
+        justFound
+          ? "Found, and saved on this phone."
+          : "Show this to the organiser if they ask whether you signed out."
+      }
     />
   );
 }

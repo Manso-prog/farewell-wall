@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Icon from "@/components/Icon";
+import ErrorText from "@/components/ErrorText";
+import Field from "@/components/Field";
 import Signature from "@/components/Signature";
 import Shirt from "@/components/Shirt";
 import TopBar from "@/components/TopBar";
@@ -26,15 +27,26 @@ export default function MessagePage() {
 
   // Step II only makes sense after step I: read the sign-out saved on the previous page
   useEffect(() => {
-    const mine = getMySignout();
-    setSignout(mine);
+    setSignout(getMySignout());
   }, []);
+
+  // While typing: remove the old error
+  function typeToName(value) {
+    setToName(value);
+    setErrors((old) => ({ ...old, toName: undefined }));
+  }
+
+  function typeText(event) {
+    setText(event.target.value);
+    setErrors((old) => ({ ...old, text: undefined }));
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setFormError("");
     const found = {};
-    if (audience === "classmate" && toName.trim().length < 2) found.toName = "Write your classmate's name";
+    if (audience === "classmate" && toName.trim().length < 2)
+      found.toName = "Write your classmate's name";
     if (text.trim().length < 3) found.text = "Write a short message first";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
@@ -71,12 +83,22 @@ export default function MessagePage() {
     return (
       <div className="duo">
         <TopBar>Step 2 of 2</TopBar>
-        <section className="duo-left"><div className="stack">
-        <h1 className="title">Sign out first.</h1>
-        <p className="lead">Messages come from people who have signed out. It takes under a minute.</p>
-        <div className="actions"><Link href="/signout" className="btn btn-primary">Sign out</Link></div>
-        </div></section>
-        <section className="duo-right duo-art duo-shirt"><Shirt /></section>
+        <section className="duo-left">
+          <div className="stack">
+            <h1 className="title">Sign out first.</h1>
+            <p className="lead">
+              Messages come from people who have signed out. It takes under a minute.
+            </p>
+            <div className="actions">
+              <Link href="/signout" className="btn btn-primary">
+                Sign out
+              </Link>
+            </div>
+          </div>
+        </section>
+        <section className="duo-right duo-art duo-shirt">
+          <Shirt />
+        </section>
       </div>
     );
   }
@@ -91,7 +113,9 @@ export default function MessagePage() {
         <div className="side-center">
           <div className="note-preview" aria-hidden="true">
             {to && <p className="note">To {to}</p>}
-            <p className={`note-text ${text ? "" : "is-empty"}`}>{text || "Your message appears here."}</p>
+            <p className={`note-text ${text ? "" : "is-empty"}`}>
+              {text || "Your message appears here."}
+            </p>
             <Signature name={shortName(signout.name)} hand={signout.hand} />
           </div>
         </div>
@@ -103,53 +127,72 @@ export default function MessagePage() {
 
           <form onSubmit={handleSubmit} noValidate className="form">
             <div className="field">
-              <span id="who-label" className="field-label">Who is it for?</span>
+              <span id="who-label" className="field-label">
+                Who is it for?
+              </span>
               <div className="seg seg-2" role="group" aria-labelledby="who-label">
-                <button type="button" className={`seg-btn ${audience === "everyone" ? "on" : ""}`} aria-pressed={audience === "everyone"} onClick={() => setAudience("everyone")}>Everyone</button>
-                <button type="button" className={`seg-btn ${audience === "classmate" ? "on" : ""}`} aria-pressed={audience === "classmate"} onClick={() => setAudience("classmate")}>A classmate</button>
+                <button
+                  type="button"
+                  className={`seg-btn ${audience === "everyone" ? "on" : ""}`}
+                  aria-pressed={audience === "everyone"}
+                  onClick={() => setAudience("everyone")}
+                >
+                  Everyone
+                </button>
+                <button
+                  type="button"
+                  className={`seg-btn ${audience === "classmate" ? "on" : ""}`}
+                  aria-pressed={audience === "classmate"}
+                  onClick={() => setAudience("classmate")}
+                >
+                  A classmate
+                </button>
               </div>
             </div>
 
             {audience === "classmate" && (
-              <div className="field">
-                <label htmlFor="toName" className="field-label">Their name</label>
-                <div className={`box ${errors.toName ? "bad" : ""}`}>
-                  <input
-                    id="toName"
-                    autoComplete="off"
-                    autoCapitalize="words"
-                    value={toName}
-                    onChange={(e) => { setToName(e.target.value); setErrors((er) => ({ ...er, toName: undefined })); }}
-                    aria-invalid={Boolean(errors.toName)}
-                  />
-                </div>
-                {errors.toName && <p className="field-error"><Icon name="WarningCircle" size={14} /> {errors.toName}</p>}
-              </div>
+              <Field
+                id="toName"
+                label="Their name"
+                autoComplete="off"
+                autoCapitalize="words"
+                value={toName}
+                onChange={typeToName}
+                error={errors.toName}
+              />
             )}
 
             <div className="field">
-              <label htmlFor="message" className="field-label">Your message</label>
+              <label htmlFor="message" className="field-label">
+                Your message
+              </label>
               <textarea
                 id="message"
                 className={`area ${errors.text ? "bad" : ""}`}
                 rows={5}
                 maxLength={MAX}
                 value={text}
-                onChange={(e) => { setText(e.target.value); setErrors((er) => ({ ...er, text: undefined })); }}
+                onChange={typeText}
                 aria-invalid={Boolean(errors.text)}
               />
               <p className="note area-foot">
                 <span>Signed as {shortName(signout.name)}</span>
-                <span className={text.length > MAX - 30 ? "is-near" : ""}>{text.length} of {MAX}</span>
+                <span className={text.length > MAX - 30 ? "is-near" : ""}>
+                  {text.length} of {MAX}
+                </span>
               </p>
-              {errors.text && <p className="field-error"><Icon name="WarningCircle" size={14} /> {errors.text}</p>}
+              <ErrorText>{errors.text}</ErrorText>
             </div>
 
-            {formError && <p className="field-error" role="alert"><Icon name="WarningCircle" size={14} /> {formError}</p>}
+            <ErrorText role="alert">{formError}</ErrorText>
 
             <div className="actions">
-              <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Posting…" : "Post to the wall"}</button>
-              <Link href="/wall" className="btn btn-ghost">Skip for now</Link>
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                {busy ? "Posting…" : "Post to the wall"}
+              </button>
+              <Link href="/wall" className="btn btn-ghost">
+                Skip for now
+              </Link>
             </div>
           </form>
         </div>

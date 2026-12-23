@@ -15,21 +15,29 @@ export default function NamesPage() {
       <section className="duo-left">
         <div className="stack">
           <h1 className="title">Everyone who signed.</h1>
-          <Link href="/" className="quiet-link">Back to home</Link>
+          <Link href="/" className="quiet-link">
+            Back to home
+          </Link>
         </div>
       </section>
 
       <section className="duo-right">
-      {error && !names && <p className="field-error" role="alert">{error}</p>}
-      {!names && !error && <p className="lead">Loading names…</p>}
-      <ul className="names">
-        {(names ?? []).map((n) => (
-          <li key={n.id}>
-            <div className="name-sign"><Signature name={n.name} hand={n.hand} max={21} room={96} /></div>
-            <span className="note">{n.name}</span>
-          </li>
-        ))}
-      </ul>
+        {error && !names && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+        {!names && !error && <p className="lead">Loading names…</p>}
+        <ul className="names">
+          {(names ?? []).map((n) => (
+            <li key={n.id}>
+              <div className="name-sign">
+                <Signature name={n.name} hand={n.hand} max={21} room={96} />
+              </div>
+              <span className="note">{n.name}</span>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

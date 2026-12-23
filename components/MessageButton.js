@@ -11,8 +11,12 @@ export default function MessageButton({ signoutId }) {
   const [max, setMax] = useState(5);
 
   useEffect(() => {
-    api.myNoteCount(signoutId)
-      .then((r) => { setUsed(r.count); setMax(r.max); })
+    api
+      .myNoteCount(signoutId)
+      .then((r) => {
+        setUsed(r.count);
+        setMax(r.max);
+      })
       .catch(() => setUsed(0)); // if the check fails, just show the normal button
   }, [signoutId]);
 
@@ -27,7 +31,11 @@ export default function MessageButton({ signoutId }) {
       <Link href="/message" className="btn btn-primary">
         {used === 0 ? "Leave a message" : "Leave another message"}
       </Link>
-      {used > 0 && <p className="note-quota">You&apos;ve posted {used} of {max} messages.</p>}
+      {used > 0 && (
+        <p className="note-quota">
+          You&apos;ve posted {used} of {max} messages.
+        </p>
+      )}
     </div>
   );
 }

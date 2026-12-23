@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic";
 export const POST = route(async (req) => {
   const input = await body(req);
   const { value, errors } = checkSignout(input);
-  if (Object.keys(errors).length) return fail("Check the highlighted fields.", 400, errors);
+  if (Object.keys(errors).length)
+    return fail("Check the highlighted fields.", 400, errors);
 
   const db = await getDb();
   const settings = await readSettings(db);
@@ -20,7 +21,17 @@ export const POST = route(async (req) => {
   try {
     const { insertedId } = await db.collection("signouts").insertOne(entry);
     const no = await db.collection("signouts").countDocuments();
-    return ok({ id: insertedId.toString(), name: entry.name, regId: entry.regId, hand: entry.hand, time: entry.time, no }, 201);
+    return ok(
+      {
+        id: insertedId.toString(),
+        name: entry.name,
+        regId: entry.regId,
+        hand: entry.hand,
+        time: entry.time,
+        no,
+      },
+      201,
+    );
   } catch (err) {
     if (err?.code === 11000) {
       // duplicate key: this Registration ID already signed out
@@ -32,18 +43,21 @@ export const POST = route(async (req) => {
   }
 });
 
-export const GET = route(async () => {
-  const db = await getDb();
-  const rows = await db.collection("signouts").find().sort({ time: -1 }).toArray();
-  const total = rows.length;
-  return ok(
-    rows.map((r, i) => ({
-      id: r._id.toString(),
-      name: r.name,
-      regId: r.regId,
-      hand: cleanHand(r.hand),
-      time: r.time,
-      no: String(total - i).padStart(3, "0"), // numbered from the FIRST person
-    }))
-  );
-}, { admin: true });
+export const GET = route(
+  async () => {
+    const db = await getDb();
+    const rows = await db.collection("signouts").find().sort({ time: -1 }).toArray();
+    const total = rows.length;
+    return ok(
+      rows.map((r, i) => ({
+        id: r._id.toString(),
+        name: r.name,
+        regId: r.regId,
+        hand: cleanHand(r.hand),
+        time: r.time,
+        no: String(total - i).padStart(3, "0"), // numbered from the FIRST person
+      })),
+    );
+  },
+  { admin: true },
+);

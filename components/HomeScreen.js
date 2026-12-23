@@ -19,7 +19,8 @@ export default function HomeScreen() {
   const first = settings && signed === 0 && !closed;
 
   let line = "\u00a0"; // keeps the space while loading
-  if (!settings && error) line = error; // e.g. the database can't be reached
+  if (!settings && error)
+    line = error; // e.g. the database can't be reached
   else if (first) line = "Nobody has signed out yet.";
   else if (settings) {
     line = `${count(signed, "classmate has", "classmates have")} signed out.`;
@@ -34,19 +35,36 @@ export default function HomeScreen() {
   return (
     <div className="split">
       <section className="split-side side-home">
-        <TopBar>{settings && (settings.eventDate ? formatDate(settings.eventDate) : "Date to be announced")}</TopBar>
+        <TopBar>
+          {settings &&
+            (settings.eventDate
+              ? formatDate(settings.eventDate)
+              : "Date to be announced")}
+        </TopBar>
         <Shirt />
       </section>
 
       <section className="split-main">
         <div className="stack">
           <h1 className="title title-xl">{title}</h1>
-          <p className="lead" aria-live="polite">{line}</p>
+          <p className="lead" aria-live="polite">
+            {line}
+          </p>
           <div className="actions">
-            {!closed && <Link href="/signout" className="btn btn-primary">Sign out</Link>}
-            <Link href="/wall" className={`btn ${closed ? "btn-primary" : "btn-ghost"}`}>Read the wall</Link>
+            {!closed && (
+              <Link href="/signout" className="btn btn-primary">
+                Sign out
+              </Link>
+            )}
+            <Link href="/wall" className={`btn ${closed ? "btn-primary" : "btn-ghost"}`}>
+              Read the wall
+            </Link>
           </div>
-          {signed > SHIRT_SPACES && <Link href="/names" className="quiet-link">See all {signed} names</Link>}
+          {signed > SHIRT_SPACES && (
+            <Link href="/names" className="quiet-link">
+              See all {signed} names
+            </Link>
+          )}
         </div>
         <ScanToSign />
       </section>

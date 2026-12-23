@@ -24,19 +24,44 @@ export default function ConfirmRemove({ row, onCancel, onConfirm }) {
 
   return (
     <div className="modal-backdrop" onClick={() => !busy && onCancel()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="rm-title" onClick={(e) => e.stopPropagation()}>
-        <h2 id="rm-title" className="modal-title">Remove this sign-out?</h2>
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rm-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 id="rm-title" className="modal-title">
+          Remove this sign-out?
+        </h2>
         <p className="modal-text">
-          <strong>{row.name}</strong> ({row.regId}) will be taken off the register. Their ID can then be used
-          to sign out again. This can&apos;t be undone.
+          <strong>{row.name}</strong> ({row.regId}) will be taken off the register. Their
+          ID can then be used to sign out again. This can&apos;t be undone.
         </p>
         <label className="modal-check">
-          <input type="checkbox" checked={alsoNotes} onChange={(e) => setAlsoNotes(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={alsoNotes}
+            onChange={(e) => setAlsoNotes(e.target.checked)}
+          />
           Also remove their messages from the wall
         </label>
         <div className="modal-actions">
-          <button type="button" ref={cancelRef} className="btn btn-ghost btn-sm" onClick={onCancel} disabled={busy}>Cancel</button>
-          <button type="button" className="btn btn-danger btn-sm" onClick={confirm} disabled={busy}>
+          <button
+            type="button"
+            ref={cancelRef}
+            className="btn btn-ghost btn-sm"
+            onClick={onCancel}
+            disabled={busy}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger btn-sm"
+            onClick={confirm}
+            disabled={busy}
+          >
             {busy ? "Removing…" : "Remove"}
           </button>
         </div>

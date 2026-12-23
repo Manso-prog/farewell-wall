@@ -4,7 +4,13 @@ import Signature from "./Signature";
 export default function Cloth({ name, hand }) {
   return (
     <div className="cloth" aria-live="polite">
-      <Signature name={name || "Your name"} hand={hand} max={24} room={74} className={name ? "" : "is-empty"} />
+      <Signature
+        name={name || "Your name"}
+        hand={hand}
+        max={24}
+        room={74}
+        className={name ? "" : "is-empty"}
+      />
     </div>
   );
 }

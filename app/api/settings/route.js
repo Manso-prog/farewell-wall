@@ -16,24 +16,32 @@ export const GET = route(async () => {
   return ok({ ...settings, counts: { signed, messages } });
 });
 
-export const PATCH = route(async (req) => {
-  const input = await body(req);
-  const update = {};
+export const PATCH = route(
+  async (req) => {
+    const input = await body(req);
+    const update = {};
 
-  if ("eventDate" in input) {
-    // "2026-12-12" or null to clear it
-    if (input.eventDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(input.eventDate))) {
-      return fail("Pick a valid date.", 400, { eventDate: "Pick a valid date." });
+    if ("eventDate" in input) {
+      // "2026-12-12" or null to clear it
+      if (
+        input.eventDate !== null &&
+        !/^\d{4}-\d{2}-\d{2}$/.test(String(input.eventDate))
+      ) {
+        return fail("Pick a valid date.", 400, { eventDate: "Pick a valid date." });
+      }
+      update.eventDate = input.eventDate;
     }
-    update.eventDate = input.eventDate;
-  }
-  if ("isOpen" in input) {
-    if (typeof input.isOpen !== "boolean") return fail("isOpen must be true or false.");
-    update.isOpen = input.isOpen;
-  }
-  if (!Object.keys(update).length) return fail("Nothing to change.");
+    if ("isOpen" in input) {
+      if (typeof input.isOpen !== "boolean") return fail("isOpen must be true or false.");
+      update.isOpen = input.isOpen;
+    }
+    if (!Object.keys(update).length) return fail("Nothing to change.");
 
-  const db = await getDb();
-  await db.collection("settings").updateOne({ _id: "event" }, { $set: update }, { upsert: true });
-  return ok(await readSettings(db));
-}, { admin: true });
+    const db = await getDb();
+    await db
+      .collection("settings")
+      .updateOne({ _id: "event" }, { $set: update }, { upsert: true });
+    return ok(await readSettings(db));
+  },
+  { admin: true },
+);

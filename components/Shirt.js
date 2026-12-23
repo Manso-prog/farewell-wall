@@ -18,9 +18,11 @@ export default function Shirt() {
         src="/shirt-900.webp"
         srcSet="/shirt-900.webp 900w, /shirt-1400.webp 1400w, /shirt-2200.webp 2200w"
         sizes="(min-width: 1024px) 51vw, (min-width: 640px) 690px, 105vw"
-        width="900" height="848" alt="" fetchPriority="high"
+        width="900"
+        height="848"
+        alt=""
+        fetchPriority="high"
       />
-
 
       <ul className="shirt-names" aria-label="Latest classmates to sign out">
         {(names ?? []).map((n, i) => (

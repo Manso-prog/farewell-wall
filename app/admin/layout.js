@@ -8,5 +8,9 @@ export const viewport = { themeColor: "#0c1a3f" };
 
 // ADMIN frame (organiser): password screen first, then the dashboard.
 export default function AdminLayout({ children }) {
-  return <div className={pens}><AdminGate>{children}</AdminGate></div>;
+  return (
+    <div className={pens}>
+      <AdminGate>{children}</AdminGate>
+    </div>
+  );
 }
