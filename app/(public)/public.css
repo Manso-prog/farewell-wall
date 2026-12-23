@@ -1503,3 +1503,29 @@ html:has(.fw) {
     align-items: flex-start;
   }
 }
+
+/* ----- 11. Phones and tablets: a solid strip behind the tab bar -----
+   The bar floats above the bottom edge, so without this strip the text
+   that scrolls past would show around it. */
+@media (max-width: 1023px) {
+  .fw::after {
+    content: "";
+    position: fixed;
+    z-index: 25;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(94px + env(safe-area-inset-bottom));
+    background: #fff;
+  }
+
+  /* The pass screen is all navy, so its strip is navy too */
+  .fw:has(.pass-screen)::after {
+    background: var(--navy);
+  }
+
+  .fw .tabnav {
+    z-index: 30;
+    box-shadow: none;
+  }
+}
