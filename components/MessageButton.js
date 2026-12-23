@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Icon from "./Icon";
 import { api } from "@/lib/api";
 
 // "Leave a message" button that knows how many messages this person has posted.
@@ -26,7 +25,7 @@ export default function MessageButton({ signoutId }) {
   return (
     <div className="msg-btn">
       <Link href="/message" className="btn btn-primary">
-        <Icon name="MessageHeart" size={18} /> {used === 0 ? "Leave a message" : "Leave another message"}
+        {used === 0 ? "Leave a message" : "Leave another message"}
       </Link>
       {used > 0 && <p className="note-quota">You&apos;ve posted {used} of {max} messages.</p>}
     </div>

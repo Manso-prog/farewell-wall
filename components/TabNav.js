@@ -18,7 +18,7 @@ export default function TabNav() {
   const pathname = usePathname();
 
   const isActive = (href) => {
-    if (href === "/") return pathname === "/";
+    if (href === "/") return pathname === "/" || pathname === "/names"; // "All names" opens from Home
     // Leaving a message is part of the Sign out flow
     if (href === "/signout") return pathname.startsWith("/signout") || pathname.startsWith("/message");
     return pathname.startsWith(href);

@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from "react";
 import Icon from "@/components/Icon";
-import { initials, shortName, formatTime } from "@/lib/sample-data";
+import Signature from "@/components/Signature";
+import TopBar from "@/components/TopBar";
+import { formatTime } from "@/lib/sample-data";
 import { api } from "@/lib/api";
 
 const FILTERS = [
@@ -32,66 +34,55 @@ export default function WallPage() {
     return () => clearInterval(timer);
   }, []);
 
-  if (notes === null) {
-    return (
-      <article className="page">
-        <header className="page-head">
-          <h2 className="page-title">The wall<span className="text-gradient">.</span></h2>
-        </header>
-        {error
-          ? <p className="load-error" role="alert"><Icon name="WarningCircle" size={16} /> {error}
-              <button type="button" className="btn btn-ghost btn-sm" onClick={load}>Try again</button></p>
-          : <p className="lede">Loading messages…</p>}
-      </article>
-    );
-  }
-
-  const shown = notes.filter((n) =>
+  const shown = (notes ?? []).filter((n) =>
     filter === "all" ? true : filter === "everyone" ? !n.to : Boolean(n.to)
   );
 
   return (
-    <article className="page">
-      <header className="page-head">
-        <p className="kicker">{notes.length} {notes.length === 1 ? "message" : "messages"}</p>
-        <h2 className="page-title">The wall<span className="text-gradient">.</span></h2>
+    <div className="duo">
+      <TopBar>{notes && `${notes.length} ${notes.length === 1 ? "message" : "messages"}`}</TopBar>
+      <header className="duo-left wall-head">
+        <div className="stack">
+          <h1 className="title">Messages from the class.</h1>
+          {justPosted && (
+            <p className="banner-ok" role="status">
+              <Icon name="SealCheck" size={18} /> <span>Your message is on the wall. Thank you, and goodbye for now.</span>
+            </p>
+          )}
+          {/* Same look as the tab bar: grey track, white chip on the chosen filter */}
+          <div className="seg" role="group" aria-label="Filter messages">
+            {FILTERS.map((f) => (
+              <button key={f.id} type="button" className={`seg-btn ${filter === f.id ? "on" : ""}`} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </header>
 
-      {justPosted && (
-        <p className="banner-ok" role="status">
-          <Icon name="SealCheck" weight="duotone" size={18} />
-          <span>Your message is on the wall. Thank you, and goodbye for now.</span>
-        </p>
-      )}
-
-      {/* Same look as the tab bar: grey track, white chip on the chosen filter */}
-      <div className="seg" role="group" aria-label="Filter messages">
-        {FILTERS.map((f) => (
-          <button key={f.id} type="button" className={`seg-btn ${filter === f.id ? "on" : ""}`} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}>
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      <ul className="wall-grid">
-        {shown.map((n, i) => (
-          <li key={n.id} className={`wall-note gb ${i === 0 && justPosted ? "is-new" : ""}`}>
-            {n.to && <p className="to-tag">To {n.to}</p>}
-            <p className="wall-text">{n.text}</p>
-            <div className="wall-foot">
-              <span className="msg-avatar small gb">{initials(n.from)}</span>
-              <div>
-                <p className="rose">{shortName(n.from)}</p>
-                <p className="muted-small">{formatTime(n.time)}</p>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {shown.length === 0 && (
-        <p className="lede">{notes.length === 0 ? "No messages yet. Be the first to leave one." : "No messages here yet."}</p>
-      )}
-    </article>
+      <section className="duo-right wall-list">
+          {error && (
+            <p className="load-error" role="alert"><Icon name="WarningCircle" size={16} /> {error}
+              <button type="button" className="btn btn-ghost" onClick={load}>Try again</button></p>
+          )}
+          {notes === null && !error && <p className="lead">Loading messages…</p>}
+          {notes && shown.length === 0 && (
+            <p className="lead">{notes.length === 0 ? "No messages yet. Sign out, then leave the first one." : "No messages here yet."}</p>
+          )}
+          <ul className="notes">
+            {shown.map((n) => (
+              <li key={n.id}>
+                {n.to && <p className="note">To {n.to}</p>}
+                <p className="note-text">{n.text}</p>
+                <div className="note-foot">
+                  <Signature name={n.from} hand={n.hand} />
+                  {/* The name again in plain letters, because handwriting can be misread */}
+                  <span className="note">{n.from.split(" ")[0]}, {formatTime(n.time)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+      </section>
+    </div>
   );
 }

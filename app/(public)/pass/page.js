@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import FarewellPass from "@/components/FarewellPass";
-import MessageButton from "@/components/MessageButton";
+import PassScreen from "@/components/PassScreen";
+import GhostPass from "@/components/GhostPass";
+import TopBar from "@/components/TopBar";
 import { getMySignout, setMySignout } from "@/lib/local-store";
 import { checkSignout, formatIdDigits } from "@/lib/validate";
 import { api } from "@/lib/api";
@@ -41,17 +42,16 @@ function FindPass({ onFound }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="form find-pass">
       <div>
-        <h3 className="find-title">Find my pass</h3>
-        <p className="find-text">Already signed out on another phone, or lost your pass? Enter the same name and Registration ID you signed out with.</p>
+        <h2 className="subtitle">Find my pass</h2>
+        <p className="lead">Already signed out on another phone, or lost your pass? Enter the same name and Registration ID you signed out with.</p>
       </div>
 
       <div className="field">
         <label htmlFor="find-name" className="field-label">Full name</label>
         <div className={`box ${errors.name || formError ? "bad" : ""}`}>
-          <Icon name="User" size={18} />
           <input
             id="find-name"
-            placeholder="e.g. Aminata Kamara"
+            placeholder="Aminata Kamara"
             autoComplete="name"
             autoCapitalize="words"
             value={name}
@@ -65,14 +65,12 @@ function FindPass({ onFound }) {
       <div className="field">
         <label htmlFor="find-id" className="field-label">Registration ID</label>
         <div className={`box ${errors.regId || formError ? "bad" : ""}`}>
-          <Icon name="IdCard" size={18} />
           <span className="box-prefix" aria-hidden="true">F-</span>
           <input
             id="find-id"
             placeholder="22-53416"
             inputMode="numeric"
             autoComplete="off"
-            className="tracking"
             value={idDigits}
             onChange={(e) => { setIdDigits(formatIdDigits(e.target.value)); setErrors((er) => ({ ...er, regId: undefined })); setFormError(""); }}
             aria-invalid={Boolean(errors.regId)}
@@ -83,11 +81,9 @@ function FindPass({ onFound }) {
 
       {formError && <p className="field-error" role="alert"><Icon name="WarningCircle" size={14} /> {formError}</p>}
 
-      <div className="form-actions">
-        <button type="submit" className="btn btn-ghost" disabled={busy}>
-          <Icon name="MagnifyingGlass" size={18} /> {busy ? "Searching…" : "Find my pass"}
-        </button>
-      </div>
+      <button type="submit" className="btn btn-ghost btn-wide" disabled={busy}>
+        {busy ? "Searching…" : "Find my pass"}
+      </button>
     </form>
   );
 }
@@ -101,42 +97,30 @@ export default function PassPage() {
     setMine(getMySignout());
   }, []);
 
-  if (mine === undefined) return <article className="page" />;
+  if (mine === undefined) return <div className="wide" />;
 
   if (!mine) {
     return (
-      <article className="page">
-        <header className="page-head">
-          <p className="kicker">My pass</p>
-          <h2 className="page-title">No pass <span className="accent">yet</span></h2>
-        </header>
-        <p className="lede">Your farewell pass appears here after you sign out. It takes under a minute.</p>
-        <Link href="/signout" className="btn btn-primary btn-cta">
-          <Icon name="Signature" size={18} /> Sign out now
-        </Link>
-        <FindPass onFound={(entry) => { setMine(entry); setJustFound(true); }} />
-      </article>
+      <div className="duo">
+        <TopBar>My pass</TopBar>
+        <section className="duo-left">
+          <div className="stack">
+            <h1 className="title">No pass yet.</h1>
+            <p className="lead">Your farewell pass appears here after you sign out. It takes under a minute.</p>
+            <div className="actions"><Link href="/signout" className="btn btn-primary">Sign out</Link></div>
+          </div>
+          <FindPass onFound={(entry) => { setMine(entry); setJustFound(true); }} />
+        </section>
+        <section className="duo-right duo-art"><GhostPass /></section>
+      </div>
     );
   }
 
   return (
-    <article className="page">
-      <header className="page-head">
-        <p className="kicker">My pass</p>
-        <h2 className="page-title">Your farewell <span className="accent">pass</span></h2>
-      </header>
-      <p className="lede">Show this to the organiser if they ask whether you signed out.</p>
-      {justFound && (
-        <p className="banner-ok" role="status">
-          <Icon name="SealCheck" weight="duotone" size={18} />
-          <span>Pass found and saved on this phone.</span>
-        </p>
-      )}
-      <FarewellPass entry={mine} />
-      <div className="form-actions">
-        <MessageButton signoutId={mine.id} />
-        <Link href="/wall" className="btn btn-ghost">Read the wall</Link>
-      </div>
-    </article>
+    <PassScreen
+      entry={mine}
+      title="Your farewell pass."
+      text={justFound ? "Found, and saved on this phone." : "Show this to the organiser if they ask whether you signed out."}
+    />
   );
 }

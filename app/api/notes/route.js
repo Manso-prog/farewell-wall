@@ -4,13 +4,15 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
-import { checkNote, NOTES_PER_PERSON as MAX_NOTES_PER_PERSON } from "@/lib/validate";
+import { checkNote, cleanHand, NOTES_PER_PERSON as MAX_NOTES_PER_PERSON } from "@/lib/validate";
+import { shortName } from "@/lib/sample-data";
 import { ok, fail, route, body } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
-function toPublic(n) {
-  return { id: n._id.toString(), from: n.from, to: n.to || "", text: n.text, time: n.time, hidden: !!n.hidden };
+// The public only gets the short name ("Aminata K."); the admin gets the full one
+function toPublic(n, full = false) {
+  return { id: n._id.toString(), from: full ? n.from : shortName(n.from), hand: cleanHand(n.hand), to: n.to || "", text: n.text, time: n.time, hidden: !!n.hidden };
 }
 
 export const GET = route(async (req) => {
@@ -20,7 +22,7 @@ export const GET = route(async (req) => {
   const db = await getDb();
   const filter = all ? {} : { hidden: { $ne: true } };
   const notes = await db.collection("notes").find(filter).sort({ time: -1 }).limit(500).toArray();
-  return ok(notes.map(toPublic));
+  return ok(notes.map((n) => toPublic(n, all)));
 });
 
 export const POST = route(async (req) => {
@@ -40,7 +42,7 @@ export const POST = route(async (req) => {
     return fail(`You can leave up to ${MAX_NOTES_PER_PERSON} messages.`, 429);
   }
 
-  const note = { signoutId: signout._id, from: signout.name, ...value, time: new Date().toISOString(), hidden: false };
+  const note = { signoutId: signout._id, from: signout.name, hand: cleanHand(signout.hand), ...value, time: new Date().toISOString(), hidden: false };
   const { insertedId } = await db.collection("notes").insertOne(note);
   return ok(toPublic({ ...note, _id: insertedId }), 201);
 });

@@ -16,6 +16,8 @@ Built by **Manso Brima Marah** (GitHub: [Manso-prog](https://github.com/Manso-pr
 ## Features
 
 **Students**
+- One class shirt on Home: everyone who signs out adds their signature to it, in one of
+  three pen styles. The newest 10 show on the shirt; "See all names" lists the rest.
 - Sign out with full name and Registration ID (format `F-22-53416`); the date and
   time are recorded by the server in Freetown time.
 - One sign-out per Registration ID, enforced by the database.
@@ -28,7 +30,7 @@ Built by **Manso Brima Marah** (GitHub: [Manso-prog](https://github.com/Manso-pr
 **Organiser (admin)**
 - Password login checked on the server; an 8-hour signed, httpOnly cookie.
 - Overview with live counts, the event date setting and the latest messages.
-- Register with search, CSV export (opens in Excel) and **Remove** for wrong entries.
+- Register with search, each person's signature as it shows on the shirt, CSV export (opens in Excel) and **Remove** for wrong entries.
 - Hide or show any message on the public wall.
 - Open or close the register.
 - QR code page: a real QR code for the site's own address, full-screen mode for the
@@ -49,16 +51,19 @@ Built by **Manso Brima Marah** (GitHub: [Manso-prog](https://github.com/Manso-pr
 
 ```
 app/
-  (public)/        student pages: Home, Wall, Sign out, Message, Info, My pass
-  admin/           organiser pages: Overview, Register, Messages, QR code
+  (public)/        student pages: Home, Wall, Sign out, Message, Info, My pass, Names
+                   (their styles are in public.css)
+  admin/           organiser pages: Overview, Register, Messages, QR code (admin.css)
   api/             the Node.js back end (see "API" below)
-components/        shared UI (tab bar, event card, pass, admin table, dialogs…)
+components/        shared UI (shirt, signature, tab bar, pass, admin table, dialogs…)
 lib/
   db.js            MongoDB connection (one shared connection)
   auth.js          admin login: password check + signed cookie
   validate.js      input rules shared by the forms and the API
   api.js           browser → server calls
+  signature.js     the three pen styles and how big a name can be
   http.js          shared API helpers (errors, admin check)
+public/            the shirt photos (three sizes) and the fabric close-up
 tests/             automated tests
 ```
 
@@ -99,7 +104,7 @@ tests/             automated tests
 npm test
 ```
 
-12 tests cover the input rules (names, the `F-22-53416` ID format, message length,
+14 tests cover the input rules (names, the `F-22-53416` ID format, message length,
 odd or malicious input) and the date/time helpers (always Freetown time).
 The API was also tested by hand: admin routes refuse requests without a login (401),
 invalid input is rejected (400), and posting without a sign-out is refused (403).
@@ -111,6 +116,7 @@ invalid input is rejected (400), and posting without a sign-out is refused (403)
 | GET | `/api/settings` | public | Event date, open/closed, live counts |
 | PATCH | `/api/settings` | admin | Set the event date, open or close the register |
 | POST | `/api/signouts` | public | Sign out (one per Registration ID) |
+| GET | `/api/shirt` | public | Newest 10 signatures, short names only (`?all=1` for every one) |
 | GET | `/api/signouts` | admin | Full register with Registration IDs |
 | DELETE | `/api/signouts/:id` | admin | Remove a sign-out (`?notes=remove` also removes its messages) |
 | POST | `/api/signouts/find` | public | Get a pass back (name + ID must match) |

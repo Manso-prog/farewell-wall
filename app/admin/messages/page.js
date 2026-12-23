@@ -18,11 +18,11 @@ export default function MessagesPage() {
       <AdminTop title="Messages" />
 
       <section className="panel">
-        <div className="chips" role="group" aria-label="Show">
-          <button type="button" className={`chip ${view === "visible" ? "active" : ""}`} onClick={() => setView("visible")}>
+        <div className="seg seg-2" role="group" aria-label="Show">
+          <button type="button" className={`seg-btn ${view === "visible" ? "on" : ""}`} aria-pressed={view === "visible"} onClick={() => setView("visible")}>
             On the wall ({notes.length - hidden.length})
           </button>
-          <button type="button" className={`chip ${view === "hidden" ? "active" : ""}`} onClick={() => setView("hidden")}>
+          <button type="button" className={`seg-btn ${view === "hidden" ? "on" : ""}`} aria-pressed={view === "hidden"} onClick={() => setView("hidden")}>
             Hidden ({hidden.length})
           </button>
         </div>

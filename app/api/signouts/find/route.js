@@ -1,7 +1,7 @@
 // POST /api/signouts/find { name, regId } → get your pass back on a new phone.
 // BOTH must match the sign-out, so knowing someone's ID alone isn't enough.
 import { getDb } from "@/lib/db";
-import { checkSignout } from "@/lib/validate";
+import { checkSignout, cleanHand } from "@/lib/validate";
 import { ok, fail, route, body } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -24,5 +24,5 @@ export const POST = route(async (req) => {
 
   // Entry number = how many people signed out up to and including this one
   const no = await db.collection("signouts").countDocuments({ time: { $lte: found.time } });
-  return ok({ id: found._id.toString(), name: found.name, regId: found.regId, time: found.time, no });
+  return ok({ id: found._id.toString(), name: found.name, regId: found.regId, hand: cleanHand(found.hand), time: found.time, no });
 });

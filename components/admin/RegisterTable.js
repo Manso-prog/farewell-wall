@@ -1,7 +1,8 @@
 "use client";
 
 import Icon from "@/components/Icon";
-import { formatTime } from "@/lib/sample-data";
+import Signature from "@/components/Signature";
+import { formatTime, shortName } from "@/lib/sample-data";
 
 // The register table, used on Overview and on the Register page.
 // On phones each row turns into a card (see .table in globals.css).
@@ -11,7 +12,7 @@ export default function RegisterTable({ rows, messageFor, onRemove }) {
   return (
     <table className="table">
       <thead>
-        <tr><th>No.</th><th>Name</th><th>Registration ID</th><th>Date &amp; time</th><th>Message</th>{onRemove && <th><span className="sr-only">Actions</span></th>}</tr>
+        <tr><th>No.</th><th>Name</th><th>On the shirt</th><th>Registration ID</th><th>Date &amp; time</th><th>Message</th>{onRemove && <th><span className="sr-only">Actions</span></th>}</tr>
       </thead>
       <tbody>
         {rows.map((r) => {
@@ -20,6 +21,7 @@ export default function RegisterTable({ rows, messageFor, onRemove }) {
             <tr key={r.id}>
               <td data-label="No." className="t-no">{r.no}</td>
               <td data-label="Name" className="t-name">{r.name}</td>
+              <td data-label="On the shirt" className="t-sign"><Signature name={shortName(r.name)} hand={r.hand} /></td>
               <td data-label="Registration ID" className="t-id">{r.regId}</td>
               <td data-label="Date & time">{formatTime(r.time)}</td>
               <td data-label="Message">{msg ? <span className="pill">{msg}</span> : <span className="muted-small">None yet</span>}</td>

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import AdminTop from "@/components/admin/AdminTop";
+import Signature from "@/components/Signature";
 import CountUp from "@/components/CountUp";
 import { downloadCsv } from "@/lib/export-csv";
 import { useAdminData } from "@/lib/use-admin-data";
@@ -18,7 +19,7 @@ function countdown(ymd) {
   return { text: `Passed ${-d} ${d === -1 ? "day" : "days"} ago`, soon: false };
 }
 
-// Event date: the organiser picks it here; students see it in the sidebar
+// Event date: the organiser picks it here; students see it at the top of Home
 function EventDatePanel({ eventDate, onSave }) {
   const [value, setValue] = useState(eventDate || "");
   const [state, setState] = useState("idle"); // idle | saving | saved
@@ -67,15 +68,15 @@ export default function AdminOverview() {
 
   const visible = notes.length - hidden.length;
   const kpis = [
-    { label: "Signed out", value: signouts.length, unit: signouts.length === 1 ? "student" : "students", icon: "UsersThree", accent: true },
-    { label: "Messages", value: visible, unit: "on the wall", icon: "ChatsCircle" },
-    { label: "Last sign-out", value: last ? formatTime(last.time).split(", ")[1] : "—", sub: last ? `${formatTime(last.time).split(", ")[0]} · ${daysAgo(last.time)}` : "Nobody yet", icon: "Clock" },
-    { label: "Without a message", value: withoutMessage, unit: withoutMessage === 1 ? "student" : "students", icon: "EnvelopeSimpleOpen" },
+    { label: "Signed out", value: signouts.length, unit: signouts.length === 1 ? "student" : "students" },
+    { label: "Messages", value: visible, unit: "on the wall" },
+    { label: "Last sign-out", value: last ? formatTime(last.time).split(", ")[1] : "—", sub: last ? `${formatTime(last.time).split(", ")[0]} · ${daysAgo(last.time)}` : "Nobody yet" },
+    { label: "Without a message", value: withoutMessage, unit: withoutMessage === 1 ? "student" : "students" },
   ];
 
   return (
     <>
-      <AdminTop title="The" accent="overview." isOpen={isOpen} onToggle={toggleOpen} />
+      <AdminTop title="Overview" isOpen={isOpen} onToggle={toggleOpen} />
 
       {error && (
         <p className="load-error" role="alert"><Icon name="WarningCircle" size={16} /> {error}
@@ -84,8 +85,8 @@ export default function AdminOverview() {
 
       <ul className="kpis">
         {kpis.map((k) => (
-          <li key={k.label} className={`kpi ${k.accent ? "is-accent" : ""}`}>
-            <p className="kpi-label"><Icon name={k.icon} size={14} /> {k.label}</p>
+          <li key={k.label} className="kpi">
+            <p className="kpi-label">{k.label}</p>
             <p className={`kpi-value ${typeof k.value === "number" ? "" : "is-text"}`}>
               {typeof k.value === "number" ? <CountUp to={k.value} /> : k.value}
               {k.unit && <small>{k.unit}</small>}
@@ -95,11 +96,10 @@ export default function AdminOverview() {
         ))}
       </ul>
 
-      <EventDatePanel eventDate={eventDate} onSave={saveEventDate} />
-
+      <div className="ad-grid">
       <section className="panel">
         <div className="panel-head">
-          <h2 className="panel-title">Register</h2>
+          <h2 className="panel-title">Latest sign-outs</h2>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadCsv(signouts, messageFor)}>
             <Icon name="DownloadSimple" size={16} /> Export CSV
           </button>
@@ -115,7 +115,8 @@ export default function AdminOverview() {
                   <p className="reg-name">{r.name}</p>
                   <p className="reg-meta">{r.regId} · {formatTime(r.time)}</p>
                 </div>
-                {msg ? <span className="pill">{msg}</span> : <span className="muted-small">No message</span>}
+                <span className="reg-msg">{msg || "No message"}</span>
+                <Signature name={shortName(r.name)} hand={r.hand} />
               </li>
             );
           })}
@@ -123,6 +124,9 @@ export default function AdminOverview() {
         </ul>
         {signouts.length > 5 && <Link href="/admin/register" className="link">See all {signouts.length} <Icon name="ArrowRight" size={14} /></Link>}
       </section>
+
+      <div className="ad-side">
+      <EventDatePanel eventDate={eventDate} onSave={saveEventDate} />
 
       <section className="panel">
         <div className="panel-head">
@@ -141,8 +145,11 @@ export default function AdminOverview() {
               </button>
             </li>
           ))}
+          {notes.length === 0 && <li className="lede">No messages yet.</li>}
         </ul>
       </section>
+      </div>
+      </div>
     </>
   );
 }

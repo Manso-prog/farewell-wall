@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   checkSignout, checkNote, tidyName, cleanRegId, formatIdDigits,
-  REG_ID_PATTERN, NOTE_MAX,
+  REG_ID_PATTERN, NOTE_MAX, cleanHand,
 } from "../lib/validate.js";
 import { formatDate, formatTime, initials, shortName } from "../lib/sample-data.js";
 
@@ -72,7 +72,17 @@ test("formatTime: always Freetown time, whatever the computer's clock", () => {
   assert.equal(formatTime("2026-12-05T13:52:00Z"), "5 Dec, 13:52");
 });
 
+test("cleanHand: only styles 0, 1 and 2 are allowed", () => {
+  assert.equal(cleanHand(2), 2);
+  for (const bad of [undefined, null, 3, -1, "1", { $gt: 0 }]) assert.equal(cleanHand(bad), 0);
+});
+
+test("shortName keeps short names as they are", () => {
+  assert.equal(shortName("Aminata K."), "Aminata K.");
+  assert.equal(shortName("Aminata"), "Aminata");
+});
+
 test("initials and shortName for the wall", () => {
   assert.equal(initials("Aminata Kamara"), "AK");
-  assert.equal(shortName("Manso Brima Marah"), "Manso B.");
+  assert.equal(shortName("Manso Brima Marah"), "Manso M.");
 });

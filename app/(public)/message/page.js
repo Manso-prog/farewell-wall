@@ -4,8 +4,12 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import Signature from "@/components/Signature";
+import Shirt from "@/components/Shirt";
+import TopBar from "@/components/TopBar";
 import { getMySignout, clearMySignout } from "@/lib/local-store";
-import { NOTE_MAX as MAX } from "@/lib/validate";
+import { NOTE_MAX as MAX, tidyName } from "@/lib/validate";
+import { shortName } from "@/lib/sample-data";
 import { api } from "@/lib/api";
 import { notifyChange } from "@/lib/use-settings";
 
@@ -23,7 +27,7 @@ export default function MessagePage() {
   // Step II only makes sense after step I: read the sign-out saved on the previous page
   useEffect(() => {
     const mine = getMySignout();
-    setSignout(mine ? { ...mine, signedAt: mine.time } : null);
+    setSignout(mine);
   }, []);
 
   async function handleSubmit(event) {
@@ -60,94 +64,96 @@ export default function MessagePage() {
   }
 
   // Still reading this device's sign-out
-  if (signout === undefined) return <article className="page" />;
+  if (signout === undefined) return <div className="wide" />;
 
   // Opened this page without signing out first
   if (signout === null) {
     return (
-      <article className="page">
-        <header className="page-head">
-          <h2 className="page-title">Sign out first<span className="text-gradient">.</span></h2>
-        </header>
-        <p className="lede">Messages come from people who have signed out. It takes under a minute.</p>
-        <Link href="/signout" className="btn btn-primary btn-cta">
-          Sign out now <Icon name="ArrowRight" weight="bold" size={18} />
-        </Link>
-      </article>
+      <div className="duo">
+        <TopBar>Step 2 of 2</TopBar>
+        <section className="duo-left"><div className="stack">
+        <h1 className="title">Sign out first.</h1>
+        <p className="lead">Messages come from people who have signed out. It takes under a minute.</p>
+        <div className="actions"><Link href="/signout" className="btn btn-primary">Sign out</Link></div>
+        </div></section>
+        <section className="duo-right duo-art duo-shirt"><Shirt /></section>
+      </div>
     );
   }
 
-  const signedAt = new Date(signout.signedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Freetown" });
+  const to = audience === "classmate" ? tidyName(toName) : ""; // for the preview
 
   return (
-    <article className="page">
-      <header className="page-head">
-        <p className="greeting">Step 2 of 2</p>
-        <h2 className="page-title">Leave a message<span className="text-gradient">.</span></h2>
-        <div className="progress" aria-hidden="true"><span className="on" /><span className="on" /></div>
-      </header>
-
-      <p className="banner-ok">
-        <Icon name="SealCheck" weight="duotone" size={18} />
-        <span><strong>{signout.name}</strong>, you&apos;re signed out at {signedAt}.</span>
-      </p>
-
-      <form onSubmit={handleSubmit} noValidate className="form">
-        {/* Who is it for? */}
-        <fieldset className="field">
-          <legend className="label">Who is it for?</legend>
-          <div className="chips">
-            <button type="button" className={`chip ${audience === "everyone" ? "active" : ""}`} onClick={() => setAudience("everyone")}>
-              <Icon name="UsersThree" weight={audience === "everyone" ? "duotone" : "regular"} size={16} /> Everyone
-            </button>
-            <button type="button" className={`chip ${audience === "classmate" ? "active" : ""}`} onClick={() => setAudience("classmate")}>
-              <Icon name="Sparkle" weight={audience === "classmate" ? "duotone" : "regular"} size={16} /> A classmate
-            </button>
+    <div className="split">
+      <section className="split-side side-note">
+        <TopBar>Step 2 of 2</TopBar>
+        {/* Laptops: how the message will look on the wall */}
+        <div className="side-center">
+          <div className="note-preview" aria-hidden="true">
+            {to && <p className="note">To {to}</p>}
+            <p className={`note-text ${text ? "" : "is-empty"}`}>{text || "Your message appears here."}</p>
+            <Signature name={shortName(signout.name)} hand={signout.hand} />
           </div>
-          {audience === "classmate" && (
-            <div className="input-wrap" style={{ marginTop: 14 }}>
-              <input
-                className="input"
-                placeholder="Their name"
-                aria-label="Classmate's name"
-                value={toName}
-                onChange={(e) => { setToName(e.target.value); setErrors((er) => ({ ...er, toName: undefined })); }}
-                aria-invalid={Boolean(errors.toName)}
-              />
+        </div>
+      </section>
+
+      <section className="split-main">
+        <div className="stack">
+          <h1 className="title">Leave a message.</h1>
+
+          <form onSubmit={handleSubmit} noValidate className="form">
+            <div className="field">
+              <span id="who-label" className="field-label">Who is it for?</span>
+              <div className="seg seg-2" role="group" aria-labelledby="who-label">
+                <button type="button" className={`seg-btn ${audience === "everyone" ? "on" : ""}`} aria-pressed={audience === "everyone"} onClick={() => setAudience("everyone")}>Everyone</button>
+                <button type="button" className={`seg-btn ${audience === "classmate" ? "on" : ""}`} aria-pressed={audience === "classmate"} onClick={() => setAudience("classmate")}>A classmate</button>
+              </div>
             </div>
-          )}
-          {errors.toName && <p className="field-error"><Icon name="WarningCircle" size={14} /> {errors.toName}</p>}
-        </fieldset>
 
-        {/* The message, written on a "note" */}
-        <div className="note-editor gb">
-          <Icon name="Quotes" weight="fill" size={30} className="msg-quote" />
-          <label htmlFor="message" className="sr-only">Your message</label>
-          <textarea
-            id="message"
-            className="note-textarea"
-            placeholder="It was a privilege learning beside you all…"
-            rows={5}
-            maxLength={MAX}
-            value={text}
-            onChange={(e) => { setText(e.target.value); setErrors((er) => ({ ...er, text: undefined })); }}
-            aria-invalid={Boolean(errors.text)}
-          />
-          <div className="note-foot">
-            <span className="rose">— {signout.name}</span>
-            <span className={text.length > MAX - 30 ? "rose" : ""}>{text.length} / {MAX}</span>
-          </div>
-        </div>
-        {errors.text && <p className="field-error"><Icon name="WarningCircle" size={14} /> {errors.text}</p>}
-        {formError && <p className="field-error" role="alert"><Icon name="WarningCircle" size={14} /> {formError}</p>}
+            {audience === "classmate" && (
+              <div className="field">
+                <label htmlFor="toName" className="field-label">Their name</label>
+                <div className={`box ${errors.toName ? "bad" : ""}`}>
+                  <input
+                    id="toName"
+                    autoComplete="off"
+                    autoCapitalize="words"
+                    value={toName}
+                    onChange={(e) => { setToName(e.target.value); setErrors((er) => ({ ...er, toName: undefined })); }}
+                    aria-invalid={Boolean(errors.toName)}
+                  />
+                </div>
+                {errors.toName && <p className="field-error"><Icon name="WarningCircle" size={14} /> {errors.toName}</p>}
+              </div>
+            )}
 
-        <div className="form-actions">
-          <button type="submit" className="btn btn-primary" disabled={busy}>
-            {busy ? "Pinning…" : <>Pin to the wall <Icon name="PaperPlaneTilt" weight="bold" size={18} /></>}
-          </button>
-          <Link href="/wall" className="btn btn-ghost">Skip for now</Link>
+            <div className="field">
+              <label htmlFor="message" className="field-label">Your message</label>
+              <textarea
+                id="message"
+                className={`area ${errors.text ? "bad" : ""}`}
+                rows={5}
+                maxLength={MAX}
+                value={text}
+                onChange={(e) => { setText(e.target.value); setErrors((er) => ({ ...er, text: undefined })); }}
+                aria-invalid={Boolean(errors.text)}
+              />
+              <p className="note area-foot">
+                <span>Signed as {shortName(signout.name)}</span>
+                <span className={text.length > MAX - 30 ? "is-near" : ""}>{text.length} of {MAX}</span>
+              </p>
+              {errors.text && <p className="field-error"><Icon name="WarningCircle" size={14} /> {errors.text}</p>}
+            </div>
+
+            {formError && <p className="field-error" role="alert"><Icon name="WarningCircle" size={14} /> {formError}</p>}
+
+            <div className="actions">
+              <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Posting…" : "Post to the wall"}</button>
+              <Link href="/wall" className="btn btn-ghost">Skip for now</Link>
+            </div>
+          </form>
         </div>
-      </form>
-    </article>
+      </section>
+    </div>
   );
 }
