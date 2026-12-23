@@ -1,36 +1,21 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { greeting } from "@/lib/sample-data";
-
-// Top bar of every admin page: greeting, title,
-// register status and open/close button
-export default function AdminTop({ title, isOpen, onToggle, children }) {
-  const [hello, setHello] = useState("Admin");
-  useEffect(() => {
-    setHello(greeting());
-  }, []); // in the browser, so the time is right
-
+// Title of an admin page. onToggle adds the "Register open" switch.
+export default function AdminTop({ title, isOpen, onToggle }) {
   return (
     <header className="admin-top">
-      <div>
-        <p className="kicker">{hello} · Course farewell 2026</p>
-        <h1 className="admin-title">{title}</h1>
-      </div>
-      <div className="admin-top-actions">
-        {children}
-        {onToggle && (
-          <>
-            <span className={`status ${isOpen ? "on" : "off"}`}>
-              <i />
-              {isOpen ? "Register open" : "Register closed"}
-            </span>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onToggle}>
-              {isOpen ? "Close register" : "Reopen register"}
-            </button>
-          </>
-        )}
-      </div>
+      <h1 className="admin-title">{title}</h1>
+
+      {onToggle && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isOpen}
+          className="switch"
+          onClick={onToggle}
+        >
+          {isOpen ? "Register open" : "Register closed"}
+          <span className="switch-track" aria-hidden="true" />
+        </button>
+      )}
     </header>
   );
 }

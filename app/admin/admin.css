@@ -10,6 +10,7 @@
   --quiet: #54617a;
   --hair: #e1e6ef;
   --edge: #b9c3d6;
+  --edge-input: #8793aa;
   --pen: #1d3fae;
   --text: clamp(15px, 1.02vw, 24px); /* grows with the screen */
   --small: clamp(14px, 0.9vw, 20px);
@@ -91,24 +92,11 @@ html:has(.ad) {
   align-items: center;
 }
 
-.ad .admin-top .kicker {
-  font-size: var(--small);
-  font-weight: 400;
-  color: var(--quiet);
-}
-
 .ad .admin-title {
   font-size: clamp(34px, 3.3vw, 84px);
   font-weight: 400;
   letter-spacing: -0.035em;
   color: var(--ink);
-}
-
-.ad .status {
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  font-size: var(--small);
 }
 
 .ad .btn {
@@ -141,62 +129,7 @@ html:has(.ad) {
   }
 }
 
-/* ----- 3. The four numbers: one row, thin lines, no boxes ----- */
-.ad .kpis {
-  gap: 0;
-  border-top: 1px solid var(--hair);
-  border-bottom: 1px solid var(--hair);
-}
-
-.ad .kpi {
-  padding: 20px 16px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  gap: 4px;
-}
-
-.ad .kpi:nth-child(even) {
-  border-left: 1px solid var(--hair);
-}
-
-.ad .kpi:nth-child(n + 3) {
-  border-top: 1px solid var(--hair);
-}
-
-.ad .kpi:nth-child(odd) {
-  padding-left: 0;
-}
-
-@media (hover: hover) {
-  .ad .kpi:hover {
-    transform: none;
-    box-shadow: none;
-  }
-}
-
-.ad .kpi-label,
-.ad .kpi-sub {
-  font-size: var(--small);
-  color: var(--quiet);
-}
-
-.ad .kpi-value,
-.ad .kpi-value.is-text {
-  margin: 0;
-  font-size: clamp(34px, 3vw, 76px);
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.ad .kpi-value small {
-  font-size: var(--small);
-  color: var(--quiet);
-}
-
-/* ----- 4. Sections ----- */
+/* ----- 3. Sections ----- */
 .ad .panel {
   padding: 0;
   border: 0;
@@ -212,9 +145,7 @@ html:has(.ad) {
 }
 
 .ad .muted-small,
-.ad .link,
-.ad .saved-note,
-.ad .countdown {
+.ad .link {
   font-size: var(--small);
 }
 
@@ -232,57 +163,7 @@ html:has(.ad) {
   padding: 14px 0;
 }
 
-.ad-grid {
-  display: grid;
-  gap: 44px;
-}
-
-.ad-grid > *,
-.ad-side > * {
-  min-width: 0;
-}
-
-.ad-side {
-  display: flex;
-  flex-direction: column;
-  gap: 44px;
-}
-
-.ad .countdown {
-  border-radius: 8px;
-}
-
-.ad .date-input {
-  height: var(--control);
-  border-color: #8793aa;
-  border-radius: 10px;
-  font-size: var(--text);
-  font-weight: 400;
-}
-
 /* Latest sign-outs */
-.ad .reg-row {
-  grid-template-columns: 2.6em minmax(0, 1fr) auto;
-  column-gap: 12px;
-  padding: 10px 0;
-  border-color: var(--hair);
-}
-
-.ad .reg-no,
-.ad .reg-meta,
-.ad .reg-msg {
-  font-size: var(--small);
-  color: var(--quiet);
-}
-
-.ad .reg-name {
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.ad .reg-msg {
-  display: none;
-}
 
 /* Messages */
 .ad .msg-row {
@@ -325,7 +206,7 @@ html:has(.ad) {
   box-shadow: 0 1px 3px rgba(12, 26, 63, 0.12);
 }
 
-/* ----- 5. Register table ----- */
+/* ----- 4. Register table ----- */
 .ad .search {
   height: var(--control);
   border-radius: 10px;
@@ -383,7 +264,7 @@ html:has(.ad) {
   justify-self: start;
 }
 
-/* ----- 6. QR code ----- */
+/* ----- 5. QR code ----- */
 .ad .qr-panel {
   gap: 36px;
 }
@@ -426,7 +307,7 @@ html:has(.ad) {
   font-size: clamp(34px, 5vw, 90px);
 }
 
-/* ----- 7. Remove dialog ----- */
+/* ----- 6. Remove dialog ----- */
 .ad .modal-backdrop {
   background: rgba(9, 19, 48, 0.6);
 }
@@ -448,14 +329,14 @@ html:has(.ad) {
   font-size: 16px;
 }
 
-/* ----- 8. Phones: the bar sits on top, icons only except where you are ----- */
+/* ----- 7. Phones: the bar sits on top, icons only except where you are ----- */
 @media (max-width: 639px) {
   .ad .admin-side {
     padding: 10px 12px;
   }
 
   .ad .admin-link {
-    padding: 0 12px;
+    padding: 0 10px;
   }
 
   .ad .admin-side-foot .admin-link span {
@@ -474,20 +355,6 @@ html:has(.ad) {
 @media (min-width: 640px) {
   .ad .admin-main {
     padding: 32px 36px 60px;
-  }
-
-  .ad .kpi,
-  .ad .kpi:nth-child(odd) {
-    padding: 22px 24px;
-  }
-
-  .ad .kpi:first-child {
-    padding-left: 0;
-  }
-
-  .ad .kpi:nth-child(n + 2) {
-    border-left: 1px solid var(--hair);
-    border-top: 0;
   }
 
   .ad .admin-side-foot .admin-link span {
@@ -526,7 +393,7 @@ html:has(.ad) {
   }
 }
 
-/* ----- 9. Laptops and bigger ----- */
+/* ----- 8. Laptops and bigger ----- */
 @media (min-width: 1024px) {
   .ad .admin-side {
     width: clamp(220px, 17vw, 440px);
@@ -559,27 +426,209 @@ html:has(.ad) {
     gap: clamp(28px, 2.4vw, 64px);
   }
 
-  .ad-grid {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: clamp(48px, 5vw, 130px);
-  }
-
-  .ad .reg-row {
-    padding: clamp(8px, 0.7vw, 18px) 0;
-  }
-
   .ad .qr-panel {
     grid-template-columns: minmax(300px, 34vw) minmax(0, 1fr);
     gap: clamp(48px, 5vw, 130px);
   }
 }
 
-@media (min-width: 1500px) {
-  .ad .reg-row {
-    grid-template-columns: 2.6em minmax(0, 1fr) 7em 9.5em;
+/* The photo is wider than its box, so the sleeves reach past it */
+
+/* ----- 9. The switch: register open or closed ----- */
+.ad .switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: var(--text);
+  color: var(--ink);
+}
+
+.ad .switch-track {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--edge-input);
+  transition: background 0.2s;
+}
+
+.ad .switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+
+.ad .switch[aria-checked="true"] .switch-track {
+  background: var(--accent);
+}
+
+.ad .switch[aria-checked="true"] .switch-track::after {
+  transform: translateX(18px);
+}
+
+/* ----- 10. Overview: one big number and the event date ----- */
+.ad .total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px clamp(18px, 1.8vw, 44px);
+}
+
+.ad .total-number {
+  font-size: clamp(120px, 14vw, 340px);
+  font-weight: 200;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad .total-label {
+  font-size: clamp(24px, 2vw, 50px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.ad .total-note {
+  color: var(--quiet);
+}
+
+.ad .event-date {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--quiet);
+}
+
+.ad .event-date input {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--edge-input);
+  background: none;
+  color: var(--ink);
+  font: 400 clamp(20px, 1.6vw, 40px) var(--font-sans), sans-serif;
+}
+
+.ad .event-date p,
+.ad .event-date .btn {
+  margin-top: 6px;
+}
+
+/* ----- 11. Overview: the newest names ----- */
+.ad .latest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 12px;
+}
+
+.ad .latest-head h2 {
+  font-size: calc(var(--text) * 1.4);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.ad .latest-head a {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.ad .latest li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.ad .latest-name {
+  font-size: calc(var(--text) * 1.1);
+  overflow-wrap: anywhere;
+}
+
+.ad .latest-id,
+.ad .latest-time {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.ad .latest-id {
+  display: none;
+}
+
+.ad .latest-time {
+  grid-area: 2 / 1;
+  font-size: var(--small);
+}
+
+.ad .latest .signature {
+  grid-area: 1 / 2 / 3;
+  justify-self: end;
+  padding-right: 0.25em;
+}
+
+/* ----- 12. Overview before anyone signs ----- */
+.ad .first {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px clamp(32px, 4vw, 100px);
+  padding-top: clamp(32px, 3.4vw, 80px);
+  border-top: 1px solid var(--hair);
+}
+
+.ad .first .qr-code {
+  width: clamp(180px, 17vw, 420px);
+}
+
+.ad .first h2 {
+  font-size: clamp(28px, 2.6vw, 64px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ad .first p {
+  margin: 10px 0 24px;
+  color: var(--quiet);
+}
+
+@media (min-width: 640px) {
+  .ad .latest li {
+    grid-template-columns: 1.4fr 1fr 1fr 11em;
+    padding: clamp(8px, 0.75vw, 20px) 0;
   }
 
-  .ad .reg-msg {
+  .ad .latest-id {
     display: block;
+  }
+
+  .ad .latest-time {
+    grid-area: auto;
+    font-size: inherit;
+  }
+
+  .ad .latest .signature {
+    grid-area: auto;
+  }
+}
+
+@media (max-width: 639px) {
+  .ad .total-number {
+    width: 100%;
+  }
+
+  .ad .event-date {
+    margin: 20px 0 0;
+    width: 100%;
   }
 }

@@ -29,7 +29,7 @@ Built by **Manso Brima Marah** (GitHub: [Manso-prog](https://github.com/Manso-pr
 
 **Organiser (admin)**
 - Password login checked on the server; an 8-hour signed, httpOnly cookie.
-- Overview with live counts, the event date setting and the latest messages.
+- Overview with the number signed out, the event date setting and the newest names.
 - Register with search, each person's signature as it shows on the shirt, CSV export (opens in Excel) and **Remove** for wrong entries.
 - Hide or show any message on the public wall.
 - Open or close the register.

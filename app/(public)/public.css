@@ -823,6 +823,53 @@ html:has(.fw) {
   animation: none;
 }
 
+/* Home on phones: the whole shirt, the words and the buttons fit on one screen.
+   svh = the height that is really visible under the browser's address bar. */
+@media (max-width: 639px) {
+  .fw .split:has(.side-home) {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-bottom: 104px;
+  }
+
+  .fw .side-home {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fw .side-home .shirt {
+    flex-shrink: 0;
+    width: clamp(170px, calc((100svh - 402px) / 1.28), 68%);
+    aspect-ratio: 300 / 384;
+    margin: auto auto 0;
+  }
+
+  .fw .side-home + .split-main {
+    padding-top: 22px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 339px) {
+  .fw .side-home + .split-main .title {
+    font-size: 30px;
+  }
+
+  .fw .side-home + .split-main .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fw .side-home + .split-main .btn {
+    padding: 0;
+    font-size: 15px;
+  }
+
+  .fw .side-home .shirt {
+    width: 150px;
+  }
+}
+
 /* ----- 9. Tablets ----- */
 @media (min-width: 640px) and (max-width: 1023px) {
   .fw {
