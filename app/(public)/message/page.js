@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ErrorText from "@/components/ErrorText";
@@ -8,7 +8,8 @@ import Field from "@/components/Field";
 import Signature from "@/components/Signature";
 import Shirt from "@/components/Shirt";
 import TopBar from "@/components/TopBar";
-import { getMySignout, clearMySignout } from "@/lib/local-store";
+import { clearMySignout } from "@/lib/local-store";
+import { useMySignout } from "@/lib/use-my-signout";
 import { NOTE_MAX as MAX, tidyName } from "@/lib/validate";
 import { shortName } from "@/lib/sample-data";
 import { api } from "@/lib/api";
@@ -17,18 +18,13 @@ import { notifyChange } from "@/lib/use-settings";
 export default function MessagePage() {
   const router = useRouter();
 
-  const [signout, setSignout] = useState(undefined); // undefined = still checking
+  const [signout, setSignout] = useMySignout(); // undefined = still checking
   const [audience, setAudience] = useState("everyone"); // "everyone" or "classmate"
   const [toName, setToName] = useState("");
   const [text, setText] = useState("");
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
-
-  // Step II only makes sense after step I: read the sign-out saved on the previous page
-  useEffect(() => {
-    setSignout(getMySignout());
-  }, []);
 
   // While typing: remove the old error
   function typeToName(value) {

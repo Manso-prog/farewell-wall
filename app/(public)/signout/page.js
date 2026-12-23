@@ -1,23 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import PassScreen from "@/components/PassScreen";
 import Shirt from "@/components/Shirt";
 import SignOutForm from "@/components/SignOutForm";
 import TopBar from "@/components/TopBar";
-import { getMySignout, setMySignout, clearMySignout } from "@/lib/local-store";
+import { setMySignout, clearMySignout } from "@/lib/local-store";
+import { useMySignout } from "@/lib/use-my-signout";
 import { notifyChange, useSettings } from "@/lib/use-settings";
 
 // Shows one of three things: "closed", the farewell pass, or the form
 export default function SignOutPage() {
-  const [mine, setMine] = useState(undefined); // this device's sign-out (undefined = still checking)
+  const [mine, setMine] = useMySignout(); // this device's sign-out (undefined = still checking)
   const { settings } = useSettings(); // is the register open?
-
-  // Already signed out on this device?
-  useEffect(() => {
-    setMine(getMySignout());
-  }, []);
 
   function handleDone(saved) {
     const entry = { ...saved, no: String(saved.no).padStart(3, "0") }; // 1 -> "001"

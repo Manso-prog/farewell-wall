@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import ErrorText from "@/components/ErrorText";
 import Field from "@/components/Field";
 import PassScreen from "@/components/PassScreen";
 import GhostPass from "@/components/GhostPass";
 import TopBar from "@/components/TopBar";
-import { getMySignout, setMySignout } from "@/lib/local-store";
+import { setMySignout } from "@/lib/local-store";
+import { useMySignout } from "@/lib/use-my-signout";
 import { checkSignout, formatIdDigits } from "@/lib/validate";
 import { api } from "@/lib/api";
 
@@ -98,12 +99,8 @@ function FindPass({ onFound }) {
 
 // "My pass" tab: the student's own farewell pass, whenever they want to see it again.
 export default function PassPage() {
-  const [mine, setMine] = useState(undefined); // undefined = still checking
+  const [mine, setMine] = useMySignout(); // undefined = still checking
   const [justFound, setJustFound] = useState(false);
-
-  useEffect(() => {
-    setMine(getMySignout());
-  }, []);
 
   if (mine === undefined) return <div className="wide" />;
 
