@@ -632,3 +632,12 @@ html:has(.ad) {
     width: 100%;
   }
 }
+
+/* Full-screen QR: always fits the screen, with room for the title and the link */
+.ad .qr-code-lg {
+  width: min(60vh, 80vw);
+}
+
+.ad .qr-full .qr-url {
+  font-size: clamp(18px, 1.8vw, 32px);
+}
