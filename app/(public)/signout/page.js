@@ -17,7 +17,8 @@ import { notifyChange, useSettings } from "@/lib/use-settings";
 // Registration ID looks like F-22-53416. The "F-" is shown for the student;
 // they type only the numbers and the dash after the year is added (formatIdDigits).
 export default function SignOutPage() {
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [surname, setSurname] = useState("");
   const [idDigits, setIdDigits] = useState(""); // "22-53416" (without the "F-")
   const [hand, setHand] = useState(0); // signature style: 0, 1 or 2
   const [errors, setErrors] = useState({});
@@ -32,21 +33,26 @@ export default function SignOutPage() {
   }, []);
 
   const regId = `F-${idDigits}`;
+  // Two boxes, so the surname can't end up first. Saved as one name: "Manso Brima Marah"
+  const name = tidyName(`${firstName} ${surname}`);
   const check = checkSignout({ name, regId }); // the same rules the server uses
-  const nameOk = name && !check.errors.name;
+  const nameOk = firstName.trim() && surname.trim() && !check.errors.name;
   const regIdOk = idDigits && !check.errors.regId;
 
   // Check one field when the user leaves it (no red while they're still typing)
   function checkOnBlur(field) {
-    if (field === "name" && name) setErrors((e) => ({ ...e, name: check.errors.name }));
+    if (field === "name" && firstName.trim() && surname.trim()) setErrors((e) => ({ ...e, name: check.errors.name }));
     if (field === "regId" && idDigits) setErrors((e) => ({ ...e, regId: check.errors.regId }));
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setFormError("");
-    setErrors(check.errors);
-    if (Object.keys(check.errors).length > 0) return;
+    const found = { ...check.errors };
+    if (!firstName.trim()) found.name = "Enter your first name.";
+    else if (!surname.trim()) found.name = "Enter your surname.";
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
 
     setBusy(true);
     try {
@@ -68,7 +74,8 @@ export default function SignOutPage() {
   function signOutSomeoneElse() {
     clearMySignout();
     setMine(null);
-    setName("");
+    setFirstName("");
+    setSurname("");
     setIdDigits("");
     setHand(0);
     setErrors({});
@@ -109,14 +116,16 @@ export default function SignOutPage() {
   }
 
   // ---------- The form ----------
-  const typed = tidyName(name);
+  const first = tidyName(firstName);
+  const last = tidyName(surname);
+  const onShirt = first && last ? shortName(name) : first.split(" ")[0]; // "Manso M."
 
   return (
     <div className="split">
       {/* The signature appears here while they type */}
       <section className="split-side side-sign">
         <TopBar>Step 1 of 2</TopBar>
-        <div className="side-center"><Cloth name={typed && shortName(typed)} hand={hand} /></div>
+        <div className="side-center"><Cloth name={onShirt} hand={hand} /></div>
       </section>
 
       <section className="split-main">
@@ -126,22 +135,44 @@ export default function SignOutPage() {
           {/* noValidate: we show our own messages instead of the browser's */}
           <form onSubmit={handleSubmit} noValidate className="form">
             <div className="field">
-              <label htmlFor="name" className="field-label">Full name</label>
-              <div className={`box ${errors.name ? "bad" : ""}`}>
-                <input
-                  id="name"
-                  placeholder="Aminata Kamara"
-                  autoComplete="name"
-                  autoCapitalize="words"
-                  value={name}
-                  onChange={(e) => { setName(e.target.value); setErrors((er) => ({ ...er, name: undefined })); }}
-                  onBlur={() => { setName(tidyName(name)); checkOnBlur("name"); }}
-                  aria-invalid={Boolean(errors.name)}
-                  aria-describedby={errors.name ? "name-msg" : undefined}
-                />
-                {nameOk && <Icon name="Check" size={18} className="box-ok" />}
+              <div className="name-pair">
+                <div className="field">
+                  <label htmlFor="firstName" className="field-label">First name</label>
+                  <div className={`box ${errors.name ? "bad" : ""}`}>
+                    <input
+                      id="firstName"
+                      placeholder="Aminata"
+                      autoComplete="given-name"
+                      autoCapitalize="words"
+                      value={firstName}
+                      onChange={(e) => { setFirstName(e.target.value); setErrors((er) => ({ ...er, name: undefined })); }}
+                      onBlur={() => { setFirstName(tidyName(firstName)); checkOnBlur("name"); }}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby="name-msg"
+                    />
+                  </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="surname" className="field-label">Surname</label>
+                  <div className={`box ${errors.name ? "bad" : ""}`}>
+                    <input
+                      id="surname"
+                      placeholder="Kamara"
+                      autoComplete="family-name"
+                      autoCapitalize="words"
+                      value={surname}
+                      onChange={(e) => { setSurname(e.target.value); setErrors((er) => ({ ...er, name: undefined })); }}
+                      onBlur={() => { setSurname(tidyName(surname)); checkOnBlur("name"); }}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby="name-msg"
+                    />
+                    {nameOk && <Icon name="Check" size={18} className="box-ok" />}
+                  </div>
+                </div>
               </div>
-              {errors.name && <p id="name-msg" className="field-error"><Icon name="WarningCircle" size={14} /> {errors.name}</p>}
+              {errors.name
+                ? <p id="name-msg" className="field-error"><Icon name="WarningCircle" size={14} /> {errors.name}</p>
+                : <p id="name-msg" className="note">{first && last ? `On the shirt: ${onShirt}` : "The shirt shows your first name and the first letter of your surname."}</p>}
             </div>
 
             <div className="field">
@@ -157,7 +188,7 @@ export default function SignOutPage() {
                     aria-pressed={hand === i}
                     onClick={() => setHand(i)}
                   >
-                    {(typed.split(" ")[0] || "Name").slice(0, 9)}
+                    {(first.split(" ")[0] || "Name").slice(0, 9)}
                   </button>
                 ))}
               </div>
@@ -185,7 +216,7 @@ export default function SignOutPage() {
               </div>
               {errors.regId
                 ? <p id="regid-msg" className="field-error"><Icon name="WarningCircle" size={14} /> {errors.regId}</p>
-                : <p id="regid-msg" className="note">Your signature shows on the shirt. Only the organiser sees your ID.</p>}
+                : <p id="regid-msg" className="note">Only the organiser sees your ID.</p>}
             </div>
 
             {formError && <p className="field-error" role="alert"><Icon name="WarningCircle" size={14} /> {formError}</p>}

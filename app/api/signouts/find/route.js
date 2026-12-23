@@ -1,7 +1,7 @@
 // POST /api/signouts/find { name, regId } → get your pass back on a new phone.
 // BOTH must match the sign-out, so knowing someone's ID alone isn't enough.
 import { getDb } from "@/lib/db";
-import { checkSignout, cleanHand } from "@/lib/validate";
+import { checkSignout, cleanHand, sameName } from "@/lib/validate";
 import { ok, fail, route, body } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +13,9 @@ export const POST = route(async (req) => {
 
   const db = await getDb();
   const found = await db.collection("signouts").findOne({ regId: value.regId });
-  const sameName = found && found.name.toLowerCase() === value.name.toLowerCase();
+  const matches = found && sameName(found.name, value.name);
 
-  if (!sameName) {
+  if (!matches) {
     // Same answer whether the ID or the name was wrong, and a short pause,
     // so nobody can guess IDs one by one.
     await new Promise((r) => setTimeout(r, 700));

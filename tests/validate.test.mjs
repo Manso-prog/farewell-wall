@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   checkSignout, checkNote, tidyName, cleanRegId, formatIdDigits,
-  REG_ID_PATTERN, NOTE_MAX, cleanHand,
+  REG_ID_PATTERN, NOTE_MAX, cleanHand, sameName,
 } from "../lib/validate.js";
 import { formatDate, formatTime, initials, shortName } from "../lib/sample-data.js";
 
@@ -85,4 +85,9 @@ test("shortName keeps short names as they are", () => {
 test("initials and shortName for the wall", () => {
   assert.equal(initials("Aminata Kamara"), "AK");
   assert.equal(shortName("Manso Brima Marah"), "Manso M.");
+});
+
+test("sameName: word order and capitals don't matter, spelling does", () => {
+  assert.ok(sameName("Marah Manso Brima", "manso brima marah"));
+  assert.ok(!sameName("Manso Marah", "Manso Brima Marah"));
 });

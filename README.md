@@ -104,7 +104,7 @@ tests/             automated tests
 npm test
 ```
 
-14 tests cover the input rules (names, the `F-22-53416` ID format, message length,
+15 tests cover the input rules (names, the `F-22-53416` ID format, message length,
 odd or malicious input) and the date/time helpers (always Freetown time).
 The API was also tested by hand: admin routes refuse requests without a login (401),
 invalid input is rejected (400), and posting without a sign-out is refused (403).

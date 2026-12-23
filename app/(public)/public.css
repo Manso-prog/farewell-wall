@@ -62,6 +62,7 @@ html:has(.fw) { scrollbar-gutter: auto; } /* let the navy reach the right edge *
 .fw .split-side { background: var(--studio); padding: 18px var(--side) 24px; }
 .fw .split-main { padding: 26px var(--side) 0; }
 .fw .side-home { padding-bottom: 0; overflow: hidden; }
+.fw .side-sign { overflow: hidden; } /* the cloth's shadow stays on the navy */
 .fw .side-sign .side-center { margin-top: 18px; }
 .fw .side-note { padding-bottom: 18px; }
 .fw .side-note .side-center { display: none; }
@@ -97,6 +98,7 @@ html:has(.fw) { scrollbar-gutter: auto; } /* let the navy reach the right edge *
 .fw .box-ok { color: var(--accent); }
 .fw .eye { width: 44px; height: 44px; margin-right: -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--quiet); }
 .fw .field-error { margin: 0; font-size: 14px; }
+.fw .name-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .fw .hands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .fw .hand { height: 54px; padding: 0 4px; overflow: hidden; border-radius: 12px; border: 1px solid var(--edge); background: #fff; color: var(--ink); font-size: 30px; line-height: 1.2; white-space: nowrap; }
 .fw .hand-3 { font-size: 26px; }
@@ -135,7 +137,6 @@ html:has(.fw) { scrollbar-gutter: auto; } /* let the navy reach the right edge *
 .fw .duo-left { display: flex; flex-direction: column; gap: 14px; }
 .fw .duo-right { margin-top: 20px; }
 .fw .duo-art { display: none; }
-.fw .info-right { display: grid; gap: 32px; margin-top: 36px; }
 
 .fw .wall-list { margin-top: 0; }
 .fw .wall-list > .lead { margin-top: 24px; }
@@ -155,11 +156,24 @@ html:has(.fw) { scrollbar-gutter: auto; } /* let the navy reach the right edge *
 .fw .find-pass { margin: 14px 0 0; padding: 28px 0 0; border: 0; border-top: 1px solid var(--hair); border-radius: 0; }
 .fw .find-pass .lead { margin-top: 6px; }
 
-.fw .steps { list-style: none; counter-reset: step; display: grid; gap: 0; margin: 12px 0 0; }
-.fw .steps li { counter-increment: step; position: relative; padding: 14px 0 14px 40px; border-top: 1px solid var(--hair); }
-.fw .steps li::before { content: counter(step); position: absolute; left: 0; top: 12px; font-size: 20px; color: var(--pen); }
-.fw .facts { margin-top: 12px; }
-.fw .facts > div { padding: 14px 0; border-top: 1px solid var(--hair); }
+/* Info: handwritten step numbers, then a real example of what is public and private */
+.fw .info .title { max-width: 11em; }
+.fw .steps { list-style: none; counter-reset: step; display: grid; gap: 22px; margin: 22px 0 8px; padding: 0; }
+.fw .steps li { counter-increment: step; position: relative; padding-left: 58px; }
+.fw .steps li::before { content: counter(step); position: absolute; left: 4px; top: .02em; font: 400 54px/1 var(--pen-1); color: var(--pen); transform: rotate(-4deg); }
+.fw .step-title { font-size: 20px; font-weight: 400; letter-spacing: -.01em; }
+.fw .steps .note { margin-top: 3px; }
+.fw .info .duo-right { margin-top: 40px; }
+.fw .seen { margin: 0 calc(var(--side) * -1); padding: 34px var(--side) 40px; background: var(--studio); color: #fff; }
+.fw .seen .cloth { margin: 16px 0 14px; }
+.fw .seen .note { color: var(--navy-text); }
+.fw .seen .subtitle ~ .subtitle { margin-top: 36px; }
+.fw .seen-card { margin-top: 16px; padding: 6px 20px; border-radius: 4px; background: #fff; color: var(--ink); }
+.fw .seen-card > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 13px 0; }
+.fw .seen-card > div + div { border-top: 1px solid var(--hair); }
+.fw .seen-card dt { flex-shrink: 0; font-size: 15px; color: var(--quiet); }
+.fw .seen-card dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.fw .ask { padding-top: 34px; }
 .fw .faq { margin-top: 12px; border: 0; border-radius: 0; background: none; overflow: visible; }
 .fw .faq > div { border-top: 1px solid var(--hair); }
 .fw .faq-q { min-height: 54px; padding: 12px 0; justify-content: space-between; font-size: 17px; font-weight: 500; }
@@ -170,9 +184,8 @@ html:has(.fw) { scrollbar-gutter: auto; } /* let the navy reach the right edge *
   .fw { --side: 40px; }
   .fw .tabnav { left: 50%; right: auto; width: 520px; margin-left: -260px; }
   .fw .shirt { width: 480px; margin-inline: auto; }
-  .fw .cloth, .fw .pass-card { width: 100%; max-width: 480px; margin-inline: auto; }
+  .fw .split .cloth, .fw .pass-card { width: 100%; max-width: 480px; margin-inline: auto; }
   .fw .split-main > .stack, .fw .pass-head, .fw .pass-actions { max-width: 480px; margin-inline: auto; }
-  .fw .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
 }
 
 /* ----- 10. Laptops and bigger: every page is half white, half navy -----
@@ -293,14 +306,22 @@ html:has(.fw) { scrollbar-gutter: auto; } /* let the navy reach the right edge *
   .fw .duo-right .names .signature { color: #fff; }
   .fw .duo-right > .lead, .fw .names .note { color: var(--navy-text); }
 
-  /* Info: steps on white, the details on navy */
-  .fw .steps { margin: 0; }
-  .fw .steps li { padding: calc(var(--text) * .85) 0 calc(var(--text) * .85) calc(var(--text) * 2.6); }
-  .fw .steps li::before { font-size: calc(var(--text) * 1.4); top: calc(var(--text) * .62); }
-  .fw .info-right { gap: clamp(32px, 3vw, 80px); color: #fff; }
-  .fw .info-right .note, .fw .info-right .faq-a { color: var(--navy-text); }
-  .fw .info-right .facts > div, .fw .info-right .faq > div { border-color: #2a3a68; }
-  .fw .facts > div { padding: calc(var(--text) * .8) 0; }
+  /* Info: steps on white; the example and the questions on navy */
+  .fw .steps { gap: clamp(20px, 1.9vw, 48px); margin: 0; }
+  .fw .steps li { padding-left: calc(var(--text) * 4); }
+  .fw .steps li::before { font-size: calc(var(--text) * 3.5); }
+  .fw .step-title { font-size: calc(var(--text) * 1.3); }
+  .fw .info .title { font-size: clamp(42px, 3.9vw, 100px); }
+  .fw .info .duo-right { margin: 0; justify-content: flex-start; color: #fff; }
+  .fw .seen { margin: 0; padding: 0; background: none; }
+  .fw .seen .cloth { height: clamp(170px, 25vh, 420px); aspect-ratio: auto; margin: 1em 0 .9em; }
+  .fw .seen .subtitle ~ .subtitle { margin-top: clamp(28px, 4.4vh, 72px); }
+  .fw .seen-card { margin-top: 1em; padding: calc(var(--text) * .4) calc(var(--text) * 1.4); }
+  .fw .seen-card > div { padding: .8em 0; }
+  .fw .seen-card dt, .fw .seen-card dd { font-size: var(--text); }
+  .fw .ask { padding-top: clamp(48px, 8vh, 120px); }
+  .fw .ask .faq-a { color: var(--navy-text); }
+  .fw .ask .faq > div { border-color: #2a3a68; }
   .fw .faq-q { font-size: var(--text); min-height: var(--control); }
   .fw .faq-q svg { color: var(--navy-text); }
   .fw .faq-a { font-size: var(--small); }
